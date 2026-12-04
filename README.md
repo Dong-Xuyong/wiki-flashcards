@@ -77,4 +77,5 @@ node tests/agent-feed.test.mjs
 node tests/aws-study.test.mjs
 node tests/infographic-index.test.mjs
 node tests/insights-added-today.test.mjs
+node tests/study-review.test.mjs
 ```

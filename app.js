@@ -50,6 +50,7 @@
       hint: !!raw.hint,
       total: Number(raw.total) || raw.queue.length,
       sectionId: raw.sectionId || null,
+      sectionIds: Array.isArray(raw.sectionIds) ? raw.sectionIds.filter((id) => typeof id === "string" && id) : null,
       videoSlug: raw.videoSlug || null,
       done: Number(raw.done) || 0,
       goal: Number(raw.goal) || 5,
@@ -88,6 +89,7 @@
       hint: session.hint,
       total: session.total,
       sectionId: session.sectionId,
+      sectionIds: session.sectionIds || null,
       videoSlug: session.videoSlug,
       done: session.done,
       goal: session.goal,
@@ -223,13 +225,16 @@
     return !!(qa.q && qa.a);
   }
   function poolFor(opts) {
-    const { sectionId, videoSlug } = opts || {};
-    return DATA.concepts.filter(
+    const { sectionId, sectionIds, videoSlug } = opts || {};
+    let pool = DATA.concepts.filter(
       (c) =>
         hasReviewText(c) &&
-        (!sectionId || c.section === sectionId) &&
         (!videoSlug || (c.videos || []).includes(videoSlug))
     );
+    const ids = Array.isArray(sectionIds) && sectionIds.length ? sectionIds : (sectionId ? [sectionId] : null);
+    if (ids && window.StudyFilter) pool = StudyFilter.filterByCategories(pool, ids);
+    else if (ids) pool = pool.filter((c) => ids.includes(c.section));
+    return pool;
   }
 
   function buildQueue(opts) {
@@ -366,7 +371,7 @@
     return `${todayReviews()}/${goal || dailyGoal(null)} today · streak ${studyStreak()}`;
   }
 
-  function primaryStudyBtn(id, queued) {
+  function primaryStudyBtn(id, queued, goalOverride) {
     const left = sessionLeft();
     if (left > 0) {
       return `<button type="button" class="primary-action" id="${id}">
@@ -374,7 +379,7 @@
         <span class="primary-arrow" aria-hidden="true">→</span>
       </button>`;
     }
-    const goal = dailyGoal(null);
+    const goal = goalOverride == null ? dailyGoal(null) : goalOverride;
     return `<button type="button" class="primary-action" id="${id}" ${queued === 0 ? "disabled" : ""}>
       <span>
         <small>${queued ? "Daily goal" : "You're caught up"}</small>
@@ -526,6 +531,8 @@
   let agentUnion = [];
   let agentList = [];
   let agentViewDirty = false;
+  let studyFilterOpen = false;
+  let swipeHintDismissed = false;
 
   function pad2(n) {
     return (n < 10 ? "0" : "") + n;
@@ -646,13 +653,15 @@
       </div>`;
     }).join("");
     return `<section class="home-section" aria-labelledby="agent-title">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">From the agent log</span>
-          <h2 id="agent-title">Added by agent</h2>
-        </div>
-      </div>
-      ${rows}
+      <details class="agent-fold">
+        <summary class="section-heading agent-fold-summary">
+          <div>
+            <span class="eyebrow">From the agent log</span>
+            <h2 id="agent-title">Added by agent (${items.length}) <span class="agent-chevron" aria-hidden="true"></span></h2>
+          </div>
+        </summary>
+        ${rows}
+      </details>
     </section>`;
   }
   function bindAgentList(scope) {
@@ -1122,6 +1131,7 @@
       hint: false,
       total: queue.length,
       sectionId: scope.sectionId || null,
+      sectionIds: Array.isArray(scope.sectionIds) && scope.sectionIds.length ? scope.sectionIds.slice() : null,
       videoSlug: scope.videoSlug || null,
       done: 0,
       goal: dailyGoal(scope),
@@ -1214,6 +1224,278 @@
     render();
   }
 
+  const STUDY_CATS_KEY = "wiki-flashcards-study-cats";
+  const SWIPE_HINT_KEY = "wiki-flashcards-swipe-hint";
+
+  function studyCategoryChoices() {
+    return (DATA.sections || []).filter((s) => !isAgentSection(s.id));
+  }
+  function readStudyCategories() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STUDY_CATS_KEY) || "null"); }
+    catch (e) { saved = null; }
+    const known = studyCategoryChoices().map((s) => s.id);
+    const ids = window.StudyFilter ? StudyFilter.resolveStudyCategories(saved, known) : [];
+    if (Array.isArray(saved) && saved.length && !ids.length) {
+      try { localStorage.removeItem(STUDY_CATS_KEY); } catch (e) { /* keep the fallback in memory */ }
+    }
+    return ids;
+  }
+  function writeStudyCategories(ids) {
+    try {
+      if (!ids || !ids.length) localStorage.removeItem(STUDY_CATS_KEY);
+      else localStorage.setItem(STUDY_CATS_KEY, JSON.stringify(ids));
+    } catch (e) { /* private mode */ }
+  }
+  function studyFilterScope() {
+    const ids = readStudyCategories();
+    return ids.length ? { sectionIds: ids } : null;
+  }
+  function reviewScope(recap) {
+    if (recap && recap.videoSlug) return { videoSlug: recap.videoSlug };
+    if (recap && recap.sectionIds && recap.sectionIds.length) return { sectionIds: recap.sectionIds };
+    if (recap && recap.sectionId) return recap.sectionId;
+    return studyFilterScope();
+  }
+  function studyFilterLabel(ids) {
+    if (!ids.length) return "All";
+    if (ids.length === 1) return sectionOf(ids[0]).title;
+    return `${ids.length} categories`;
+  }
+  function studyFilterHtml(due) {
+    const ids = readStudyCategories();
+    const selected = new Set(ids);
+    const choices = studyCategoryChoices();
+    const options = [`<label class="study-filter-opt"><input type="checkbox" data-cat="" ${ids.length ? "" : "checked"}> <span>All</span></label>`]
+      .concat(choices.map((s) =>
+        `<label class="study-filter-opt"><input type="checkbox" data-cat="${esc(s.id)}" ${selected.has(s.id) ? "checked" : ""}> <span>${esc(s.title)}</span></label>`
+      )).join("");
+    return `<div class="study-filter">
+      <button type="button" class="study-filter-btn" id="study-filter-btn" aria-expanded="${studyFilterOpen ? "true" : "false"}" aria-controls="study-filter-panel">
+        <span class="study-filter-label">${esc(studyFilterLabel(ids))}</span>
+        <span class="study-filter-due">${due} due</span>
+        <span class="study-filter-chevron" aria-hidden="true">${studyFilterOpen ? "▾" : "▸"}</span>
+      </button>
+      <div id="study-filter-panel" class="study-filter-panel" role="group" aria-label="Categories" ${studyFilterOpen ? "" : "hidden"}>
+        ${options}
+      </div>
+    </div>`;
+  }
+  function bindStudyFilter() {
+    const btn = root.querySelector("#study-filter-btn");
+    if (btn) btn.onclick = () => {
+      studyFilterOpen = !studyFilterOpen;
+      render();
+      const next = root.querySelector("#study-filter-btn");
+      if (next) next.focus();
+    };
+    root.querySelectorAll(".study-filter-opt input").forEach((input) => {
+      input.onchange = () => {
+        const choices = studyCategoryChoices().map((s) => s.id);
+        const current = readStudyCategories();
+        const id = input.dataset.cat || "";
+        if (!id) writeStudyCategories([]);
+        else if (input.checked) {
+          const next = current.concat(id).filter((value, index, all) => all.indexOf(value) === index);
+          writeStudyCategories(next.length >= choices.length ? [] : next);
+        } else {
+          const base = current.length ? current : choices.slice();
+          writeStudyCategories(base.filter((value) => value !== id));
+        }
+        studyFilterOpen = true;
+        render();
+        const again = root.querySelector(`.study-filter-opt input[data-cat="${CSS.escape(id)}"]`);
+        if (again) again.focus();
+      };
+    });
+  }
+  function swipeHintSeen() {
+    if (swipeHintDismissed) return true;
+    try { return localStorage.getItem(SWIPE_HINT_KEY) === "1"; }
+    catch (e) { return true; }
+  }
+  function swipeHintHtml() {
+    if (swipeHintSeen()) return "";
+    return `<div class="swipe-hint" id="swipe-hint" role="dialog" aria-modal="true" aria-labelledby="swipe-hint-title">
+      <div class="swipe-hint-card">
+        <span class="eyebrow">Gestures</span>
+        <h2 id="swipe-hint-title">Swipe to review</h2>
+        <p>Tap the card, or swipe down, to show the answer.</p>
+        <div class="swipe-hint-map">
+          <span>← Again</span>
+          <span>→ Good</span>
+          <span>↑ Easy</span>
+          <span>↓ Hard</span>
+        </div>
+        <button type="button" id="swipe-hint-ok">Got it</button>
+      </div>
+    </div>`;
+  }
+  function bindSwipeHint() {
+    const btn = root.querySelector("#swipe-hint-ok");
+    if (!btn) return;
+    btn.onclick = () => {
+      swipeHintDismissed = true;
+      try { localStorage.setItem(SWIPE_HINT_KEY, "1"); } catch (e) { /* private mode */ }
+      const el = root.querySelector("#swipe-hint");
+      if (el) el.remove();
+    };
+    btn.focus();
+  }
+  function commitGesture(action) {
+    if (!session || !window.StudyGestures) return;
+    if (action === "reveal") {
+      if (session.flipped) return;
+      session.flipped = true;
+      saveSession();
+      setStudyStatus("Answer revealed");
+      render();
+      return;
+    }
+    if (StudyGestures.gradeFor(action) == null) return;
+    applySessionGrade(StudyGestures.gradeFor(action));
+  }
+  function bindCardSwipe(card) {
+    if (!card || !window.StudyGestures || card.dataset.swipeBound) return;
+    card.dataset.swipeBound = "1";
+    let pointer = null;
+    const label = card.querySelector(".swipe-label");
+    const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const verticalCanScroll = (dy) => {
+      const dir = dy < 0 ? "up" : "down";
+      return [card, document.getElementById("view-root")].some((node) =>
+        node && StudyGestures.canScroll(dir, node.scrollTop, node.scrollHeight, node.clientHeight)
+      );
+    };
+    const paint = (action) => {
+      card.classList.remove("is-again", "is-hard", "is-good", "is-easy", "is-reveal");
+      const name = StudyGestures.labelFor(action);
+      if (label) {
+        label.textContent = name;
+        label.classList.toggle("is-on", !!name);
+      }
+      if (name) card.classList.add(action === "reveal" ? "is-reveal" : `is-${action}`);
+    };
+    const clearDrag = (snap) => {
+      card.classList.remove("is-dragging", "is-flying", "is-again", "is-hard", "is-good", "is-easy", "is-reveal");
+      if (label) {
+        label.textContent = "";
+        label.classList.remove("is-on");
+      }
+      if (snap && !reduced()) {
+        card.style.transition = "transform 0.18s var(--ease-out, ease)";
+        card.style.transform = "";
+        setTimeout(() => { card.style.transition = ""; }, 200);
+      } else {
+        card.style.transition = "";
+        card.style.transform = "";
+      }
+    };
+    const swallowNextClick = () => {
+      let stop;
+      const timer = setTimeout(() => document.removeEventListener("click", stop, true), 500);
+      stop = (event) => {
+        clearTimeout(timer);
+        event.preventDefault();
+        event.stopPropagation();
+        document.removeEventListener("click", stop, true);
+      };
+      document.addEventListener("click", stop, true);
+    };
+    card.addEventListener("pointerdown", (event) => {
+      if (pointer) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const nested = event.target.closest("a, input, textarea, select, button");
+      if (nested && nested !== card) return;
+      pointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        t: performance.now(),
+        dx: 0,
+        dy: 0,
+        claimed: false,
+        scroll: false,
+      };
+    });
+    card.addEventListener("pointermove", (event) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      pointer.dx = event.clientX - pointer.x;
+      pointer.dy = event.clientY - pointer.y;
+      const ax = Math.abs(pointer.dx);
+      const ay = Math.abs(pointer.dy);
+      if (!pointer.claimed && !pointer.scroll) {
+        if (ax < 8 && ay < 8) return;
+        const preview = StudyGestures.gestureAction({
+          dx: pointer.dx,
+          dy: pointer.dy,
+          flipped: !!(session && session.flipped),
+          canScroll: ay > ax && verticalCanScroll(pointer.dy),
+          phase: "preview",
+        });
+        if (preview === "scroll") {
+          pointer.scroll = true;
+          return;
+        }
+        pointer.claimed = true;
+        if (card.setPointerCapture) {
+          try { card.setPointerCapture(event.pointerId); } catch (e) { /* already released */ }
+        }
+      }
+      if (!pointer.claimed || pointer.scroll) return;
+      const action = StudyGestures.gestureAction({
+        dx: pointer.dx,
+        dy: pointer.dy,
+        flipped: !!(session && session.flipped),
+        canScroll: false,
+        phase: "preview",
+      });
+      card.classList.add("is-dragging");
+      card.style.transition = "none";
+      card.style.transform = StudyGestures.dragTransform(pointer.dx, pointer.dy, reduced());
+      paint(action);
+    });
+    const endPointer = (event, act) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const dx = pointer.dx;
+      const dy = pointer.dy;
+      const claimed = pointer.claimed;
+      const dt = Math.max(1, performance.now() - pointer.t);
+      pointer = null;
+      if (!act || !claimed) {
+        clearDrag(true);
+        return;
+      }
+      if (Math.abs(dx) >= 12 || Math.abs(dy) >= 12) swallowNextClick();
+      const action = StudyGestures.gestureAction({
+        dx, dy, dt,
+        flipped: !!(session && session.flipped),
+        canScroll: false,
+        phase: "commit",
+      });
+      if (action === "snap" || action === "scroll" || action === "none" || action === "tap") {
+        clearDrag(true);
+        return;
+      }
+      const fly = StudyGestures.flyTransform(action, reduced());
+      if (!fly) {
+        clearDrag(false);
+        commitGesture(action);
+        return;
+      }
+      card.classList.add("is-flying");
+      card.style.transition = "transform 0.2s var(--ease-out, ease)";
+      card.style.transform = fly;
+      setTimeout(() => commitGesture(action), 180);
+    };
+    card.addEventListener("pointerup", (event) => endPointer(event, true));
+    card.addEventListener("pointercancel", (event) => endPointer(event, false));
+    card.addEventListener("touchmove", (event) => {
+      if (!pointer || !pointer.claimed) return;
+      if (event.cancelable) event.preventDefault();
+    }, { passive: false });
+  }
+
   function renderStudy() {
     if (!session || session.idx >= session.queue.length) return renderStudyEntryOrDone();
     if (sessionPaused) {
@@ -1241,6 +1523,7 @@
           <div class="study-tools">${studyFullscreenBtn()}</div>
           ${studyProgressHtml()}
           <button type="button" class="flashcard" id="card" aria-label="Reveal answer">
+            <div class="swipe-label" aria-hidden="true"></div>
             <div class="side-label" style="color:${sec.color}">Question &middot; ${esc(sectionLabel(c.section))}</div>
             ${emojiTag(c, "div", "card-emoji")}
             <div class="q-text">${rich(qa.q)}</div>
@@ -1249,7 +1532,8 @@
           ${session.hint
             ? `<div class="kw-row" style="margin-top:14px">${c.keywords.map((k) => `<span class="kw">${esc(k)}</span>`).join("")}</div>`
             : `<button type="button" class="hint-btn" id="hint-btn">Show keywords hint</button>`}
-        </div>`;
+        </div>
+        ${swipeHintHtml()}`;
       root.querySelector("#card").onclick = () => {
         session.flipped = true;
         saveSession();
@@ -1263,6 +1547,8 @@
         render();
       };
       bindStudyFullscreen();
+      bindCardSwipe(root.querySelector("#card"));
+      bindSwipeHint();
     } else {
       const hardL = previewInterval(slug, 1);
       const goodL = previewInterval(slug, 2);
@@ -1271,7 +1557,8 @@
         <div id="study-wrap">
           <div class="study-tools">${studyFullscreenBtn()}</div>
           ${studyProgressHtml()}
-          <div class="flashcard">
+          <div class="flashcard" id="card">
+            <div class="swipe-label" aria-hidden="true"></div>
             <div class="side-label" style="color:${sec.color}">Answer</div>
             ${emojiTag(c, "div", "card-emoji small")}
             <div class="a-text">${rich(qa.a)}</div>
@@ -1287,13 +1574,16 @@
             <button type="button" class="grade-btn grade-easy" data-g="3" aria-label="Easy, ${easyL}">Easy<small>${easyL}</small></button>
             <button type="button" class="known-btn mark-known" id="mark-known-btn" aria-label="Mark as known">Mark as known</button>
           </div>
-        </div>`;
+        </div>
+        ${swipeHintHtml()}`;
       root.querySelectorAll(".grade-btn").forEach((b) => {
         b.onclick = () => applySessionGrade(Number(b.dataset.g));
       });
       const knownBtn = root.querySelector("#mark-known-btn");
       if (knownBtn) knownBtn.onclick = () => markSessionKnown();
       bindStudyFullscreen();
+      bindCardSwipe(root.querySelector("#card"));
+      bindSwipeHint();
     }
   }
 
@@ -1334,8 +1624,9 @@
   function renderStudyEntryOrDone() {
     setStudyFullscreen(false);
     const finished = session && session.idx >= session.queue.length && session.total > 0;
-    const st = stats(null);
-    const goal = (session && session.goal) || dailyGoal(null);
+    const scope = finished ? reviewScope(session) : studyFilterScope();
+    const st = stats(scope);
+    const goal = (session && session.goal) || dailyGoal(scope);
     setChrome("Study", studyChromeMeta(goal), false);
     if (finished) {
       const recap = session;
@@ -1375,7 +1666,7 @@
           ${insightsReturnUrl() ? `<a class="big-btn secondary" id="insights-btn" href="${esc(insightsReturnUrl())}">Back to Insights</a>` : ""}
           <button type="button" class="big-btn secondary" id="home-btn">Back to home</button>
         </div>`;
-      root.querySelector("#again-btn").onclick = () => startSession(null);
+      root.querySelector("#again-btn").onclick = () => startSession(reviewScope(recap));
       const videoBtn = root.querySelector("#video-btn");
       if (videoBtn) videoBtn.onclick = () => go(`#/v/${encodeURIComponent(fromVideo)}`);
       root.querySelector("#home-btn").onclick = () => go("#/");
@@ -1383,6 +1674,7 @@
     }
     const queued = st.due + st.fresh;
     let html = `
+      ${studyFilterHtml(st.due)}
       <section class="learning-hero" aria-labelledby="study-title">
         <span class="eyebrow">Study queue</span>
         <h2 id="study-title">${st.due} due · ${st.fresh} new</h2>
@@ -1392,7 +1684,7 @@
           <div><strong>${st.known}</strong><span>Known</span></div>
         </div>
       </section>
-      ${primaryStudyBtn("study-all", queued)}
+      ${primaryStudyBtn("study-all", queued, goal)}
       <section class="home-section" aria-labelledby="study-sections-title">
         <div class="section-heading">
           <div>
@@ -1403,7 +1695,8 @@
     for (const s of DATA.sections) html += sectionRowHtml(s, stats(s.id), "study");
     html += `</section>`;
     root.innerHTML = html;
-    root.querySelector("#study-all").onclick = resumeOrStart;
+    bindStudyFilter();
+    root.querySelector("#study-all").onclick = () => startSession(studyFilterScope());
     root.querySelectorAll(".section-row").forEach((el) => {
       el.onclick = () => startSession(el.dataset.section);
     });
