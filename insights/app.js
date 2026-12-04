@@ -47,6 +47,8 @@
   let biliVideoId = null;
   let biliSaveTimer = null;
   let agentEntries = [];
+  let agentLoadedEntries = null;
+  let agentInsightsReady = false;
   let infographicPushed = false;
   let infographicIndexPromise = null;
   const AGENT_APP_ID = "wiki-insights-agent";
@@ -1378,6 +1380,7 @@
     );
 
     root.innerHTML = `
+      ${addedTodayHtml()}
       ${subscriptionSelectHtml(library, sub)}
       <section class="learning-hero" aria-labelledby="learning-title">
         <div class="hero-topline">
@@ -2064,10 +2067,22 @@
    * Read-only. A missing or empty side file adds nothing and raises no error.
    * Never passed to GhSync.save or GhSync.load.
    */
+  function addedTodayHtml() {
+    const api = window.WikiInsightsAdded;
+    if (!api || !agentInsightsReady) return "";
+    return `<p class="added-today">${esc(api.addedTodayText(api.countIngestedToday(agentLoadedEntries)))}</p>`;
+  }
+
   function readAgentInsights() {
     if (!window.GhSync || typeof GhSync.read !== "function") return Promise.resolve(0);
     return GhSync.read(AGENT_APP_ID).then(
-      (data) => unionAgentEntries(data),
+      (data) => {
+        if (data && typeof data === "object" && !Array.isArray(data) && Array.isArray(data.entries)) {
+          agentLoadedEntries = data.entries;
+          agentInsightsReady = true;
+        }
+        return unionAgentEntries(data);
+      },
       () => 0
     );
   }
@@ -2893,6 +2908,7 @@
 
   loadLocal();
   wipeHoverBiliProgress();
+  const agentReady = readAgentInsights();
   fetch(`${DATA_BASE}catalog.json?v=${ASSET_VERSION}`)
     .then((r) => {
       if (!r.ok) throw new Error("catalog missing");
@@ -2903,9 +2919,11 @@
       bootstrapGamification();
       return route();
     })
-    .then(() => readAgentInsights())
+    .then(() => agentReady)
     .then((added) => {
-      if (added) refreshAgentNotes();
+      const homeNeedsLine =
+        agentInsightsReady && parseRoute().name === "home" && !document.querySelector(".added-today");
+      if (added || homeNeedsLine) refreshAgentNotes();
     })
     .catch((err) => {
       root.innerHTML = `<div class="empty">Failed to load catalog.<br/>${esc(err.message)}</div>`;
