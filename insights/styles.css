@@ -1617,12 +1617,14 @@ mark.hl {
 }
 .story-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .story-row {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-raised);
