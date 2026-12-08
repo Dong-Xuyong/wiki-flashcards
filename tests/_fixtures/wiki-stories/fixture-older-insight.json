@@ -1,0 +1,41 @@
+{
+  "_testFixture": "TEST-ONLY fake data. Not a real insight, not shipped, not in progress-sync.",
+  "version": 1,
+  "id": "story_fixture-older-insight",
+  "insightId": "ins_fixture-older-insight",
+  "slug": "fixture-older-insight",
+  "videoId": "FIXTURE0002",
+  "videoUrl": "https://youtu.be/FIXTURE0002",
+  "videoTitle": "Fixture: Asking better questions in meetings",
+  "channel": "Fixture Talks",
+  "transcriptPath": "youtube-wiki/raw/FIXTURE0002.md",
+  "generatedAt": "2026-12-07T09:30:00+00:00",
+  "model": "fixture-model",
+  "supervisorModel": "fixture-model",
+  "voice": "en-US-AndrewNeural",
+  "language": "en",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Ask the second question",
+      "lesson": "The first answer is usually the polite one; the follow-up is where the real reason lives.",
+      "story": "Your colleague says the project is fine. You nod, then ask what would make it great. She pauses, and the real worry comes out.",
+      "takeaway": "I always ask one more question.",
+      "lifeTags": ["work"],
+      "audio": "wiki-stories-audio/fixture-older-insight/1.mp3",
+      "durationSec": 30,
+      "bytes": 240000,
+      "words": 28
+    },
+    {
+      "n": 2,
+      "title": "Silence is a tool",
+      "lesson": "Wait three seconds after an answer and people often add the part they were holding back.",
+      "story": "You count to three in your head after he finishes. The silence feels long. Then he adds the detail that changes the whole plan.",
+      "lifeTags": [],
+      "durationSec": 29,
+      "bytes": 240000,
+      "words": 27
+    }
+  ]
+}

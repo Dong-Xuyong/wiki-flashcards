@@ -54,6 +54,18 @@
   const AGENT_APP_ID = "wiki-insights-agent";
   const AGENT_KINDS = new Set(["ingested", "insight", "skipped", "note"]);
   const AGENT_ID_RE = /^[a-z0-9_-]+$/;
+  const STORIES_KEY = "wiki-insights-stories-v1";
+  const STORIES_PAGE = 5;
+  const storyStore =
+    window.WikiStories && window.GhSync && typeof GhSync.readRaw === "function"
+      ? WikiStories.createStore({ gh: window.GhSync, caches: window.caches || null })
+      : null;
+  let storyState = window.WikiStories ? WikiStories.initialState() : null;
+  const storyLessons = new Map();
+  let storyAudio = null;
+  let storyAudioKey = null;
+  let storyPageLimit = STORIES_PAGE;
+  let renderedRouteKey = "";
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (m) =>
@@ -1024,6 +1036,7 @@
       };
     }
     if (/^\/progress\/?$/.test(path)) return { name: "progress" };
+    if (/^\/stories\/?$/.test(path)) return { name: "stories" };
     const create = path.match(/^\/create\/?/);
     if (create) return { name: "create" };
     if (path === "/" || path === "") {
@@ -2103,6 +2116,506 @@
     );
   }
 
+  /* Wiki Stories: read-only, from wiki-stories/ in progress-sync via GhSync.readRaw/readBlob. */
+  function storyAutoplay() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORIES_KEY) || "{}");
+      return saved.autoplay !== false;
+    } catch {
+      return true;
+    }
+  }
+
+  function setStoryAutoplay(on) {
+    try {
+      localStorage.setItem(STORIES_KEY, JSON.stringify({ autoplay: !!on }));
+    } catch {
+      /* Storage may be unavailable. */
+    }
+    document.querySelectorAll("[data-story-autoplay]").forEach((input) => {
+      input.checked = !!on;
+    });
+  }
+
+  function storyParagraphs(text) {
+    return String(text || "")
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p>${esc(p).replace(/\n/g, "<br />")}</p>`)
+      .join("");
+  }
+
+  function storyAutoplayHtml() {
+    return `<label class="story-autoplay">
+      <input type="checkbox" data-story-autoplay${storyAutoplay() ? " checked" : ""} />
+      <span class="story-switch" aria-hidden="true"></span>
+      <span>Autoplay next</span>
+    </label>`;
+  }
+
+  const STORY_PLAY_ICON = `<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>`;
+  const STORY_PAUSE_ICON = `<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>`;
+
+  function storyLessonHtml(story, lesson) {
+    const key = WikiStories.storyKey(story.slug, lesson.n);
+    const id = `story-${story.slug.replace(/[^A-Za-z0-9_-]/g, "_")}-${lesson.n}`;
+    const tags = lesson.lifeTags.length
+      ? `<div class="story-tags">${lesson.lifeTags
+          .map((tag) => `<span class="story-tag">${esc(tag)}</span>`)
+          .join("")}</div>`
+      : "";
+    return `
+      <li class="story-row" data-story-key="${esc(key)}">
+        <div class="story-head">
+          <button type="button" class="story-toggle" aria-expanded="false" aria-controls="${id}-body">
+            <span class="story-num" aria-hidden="true">${lesson.n}</span>
+            <span class="story-main">
+              <span class="story-title">${esc(lesson.title)}</span>
+              ${lesson.lesson ? `<span class="story-lesson">${esc(lesson.lesson)}</span>` : ""}
+            </span>
+            <span class="story-chevron" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="story-play" data-story-play aria-label="Play lesson ${lesson.n}: ${esc(
+            lesson.title
+          )}">${STORY_PLAY_ICON}${STORY_PAUSE_ICON}</button>
+        </div>
+        <div class="story-progress">
+          <div class="story-progress-inner">
+            <div class="story-progress-row">
+              <div class="story-bar" role="slider" tabindex="-1" aria-label="Seek lesson ${lesson.n}"
+                aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
+                <span class="story-bar-fill"></span>
+              </div>
+              <span class="story-time" aria-hidden="true">0:00</span>
+            </div>
+          </div>
+        </div>
+        <div class="story-body" id="${id}-body" inert aria-hidden="true">
+          <div class="story-body-inner">
+            <div class="story-body-content">
+              ${lesson.takeaway ? `<p class="story-takeaway"><strong>${esc(lesson.takeaway)}</strong></p>` : ""}
+              <div class="story-text">${storyParagraphs(lesson.story) || storyParagraphs(lesson.lesson)}</div>
+              ${
+                lesson.phraseToSteal
+                  ? `<figure class="story-phrase"><figcaption class="eyebrow">Phrase to steal</figcaption><blockquote>${esc(
+                      lesson.phraseToSteal
+                    )}</blockquote></figure>`
+                  : ""
+              }
+              ${tags}
+            </div>
+          </div>
+        </div>
+      </li>`;
+  }
+
+  function registerStory(story) {
+    const order = story.lessons.map((lesson) => WikiStories.storyKey(story.slug, lesson.n));
+    story.lessons.forEach((lesson, index) => {
+      storyLessons.set(order[index], { story, lesson, order });
+    });
+  }
+
+  function storyListHtml(story) {
+    registerStory(story);
+    return `<ol class="story-list">${story.lessons.map((lesson) => storyLessonHtml(story, lesson)).join("")}</ol>`;
+  }
+
+  function storyDuration(key) {
+    if (storyState.current === key && storyState.duration) return storyState.duration;
+    return storyLessons.get(key)?.lesson.durationSec || 0;
+  }
+
+  function paintStoryProgress(row) {
+    const key = row.dataset.storyKey;
+    const current = storyState.current === key;
+    const duration = storyDuration(key);
+    const time = current ? Math.min(storyState.time, duration || storyState.time) : 0;
+    const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
+    const fill = row.querySelector(".story-bar-fill");
+    if (fill) fill.style.width = `${pct}%`;
+    const bar = row.querySelector(".story-bar");
+    if (bar) {
+      bar.setAttribute("aria-valuemax", String(Math.round(duration)));
+      bar.setAttribute("aria-valuenow", String(Math.round(time)));
+      bar.setAttribute("aria-valuetext", WikiStories.formatTime(time));
+      bar.tabIndex = current ? 0 : -1;
+    }
+    const label = row.querySelector(".story-time");
+    if (label) {
+      label.textContent = duration
+        ? `${WikiStories.formatTime(time)} / ${WikiStories.formatTime(duration)}`
+        : WikiStories.formatTime(time);
+    }
+  }
+
+  function paintStoryRow(row) {
+    const key = row.dataset.storyKey;
+    const entry = storyLessons.get(key);
+    const open = !!storyState.open[key];
+    const current = storyState.current === key;
+    const status = current ? storyState.status : "idle";
+    const playing = status === "playing";
+    const loading = status === "loading" || status === "resuming";
+    const missing = storyState.failed[key] === "missing";
+    row.classList.toggle("is-open", open);
+    row.classList.toggle("is-current", current);
+    row.classList.toggle("is-playing", playing);
+    row.classList.toggle("is-loading", loading);
+    row.classList.toggle("is-missing", missing);
+    row.querySelector(".story-toggle")?.setAttribute("aria-expanded", String(open));
+    const body = row.querySelector(".story-body");
+    if (body) {
+      body.inert = !open;
+      body.setAttribute("aria-hidden", String(!open));
+    }
+    const button = row.querySelector("[data-story-play]");
+    if (button && entry) {
+      const verb = playing || loading ? "Pause" : current ? "Resume" : "Play";
+      button.setAttribute("aria-label", `${verb} lesson ${entry.lesson.n}: ${entry.lesson.title}`);
+      button.title = missing ? "Audio isn't ready yet" : verb;
+      button.setAttribute("aria-pressed", String(playing || loading));
+      button.setAttribute("aria-busy", String(loading));
+    }
+    paintStoryProgress(row);
+  }
+
+  function paintStories() {
+    root.querySelectorAll(".story-row[data-story-key]").forEach(paintStoryRow);
+    paintStoryMediaSession();
+  }
+
+  function paintStoryMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    const entry = storyState.current ? storyLessons.get(storyState.current) : null;
+    try {
+      if (!entry) {
+        navigator.mediaSession.playbackState = "none";
+        return;
+      }
+      if (typeof MediaMetadata === "function") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: entry.lesson.title,
+          artist: entry.story.channel || "Wiki Stories",
+          album: entry.story.videoTitle || "Wiki Stories",
+        });
+      }
+      navigator.mediaSession.playbackState = storyState.status === "playing" ? "playing" : "paused";
+    } catch {
+      /* Media Session is optional. */
+    }
+  }
+
+  function currentStoryRow() {
+    if (!storyState.current) return null;
+    return [...root.querySelectorAll(".story-row[data-story-key]")].find(
+      (row) => row.dataset.storyKey === storyState.current
+    );
+  }
+
+  function ensureStoryAudio() {
+    if (storyAudio) return storyAudio;
+    storyAudio = new Audio();
+    storyAudio.preload = "auto";
+    storyAudio.addEventListener("playing", () => {
+      storyDispatch({ type: "playing", key: storyAudioKey, duration: storyAudio.duration });
+    });
+    storyAudio.addEventListener("pause", () => {
+      if (!storyAudio.paused || storyAudio.ended) return;
+      storyDispatch({ type: "paused", key: storyAudioKey });
+    });
+    storyAudio.addEventListener("timeupdate", () => {
+      if (storyState.current !== storyAudioKey) return;
+      storyState = WikiStories.reduce(storyState, {
+        type: "progress",
+        key: storyAudioKey,
+        time: storyAudio.currentTime,
+        duration: storyAudio.duration,
+      });
+      const row = currentStoryRow();
+      if (row) paintStoryProgress(row);
+    });
+    storyAudio.addEventListener("ended", () => {
+      const entry = storyLessons.get(storyAudioKey);
+      storyDispatch({
+        type: "ended",
+        key: storyAudioKey,
+        order: entry ? entry.order : [],
+        autoplay: storyAutoplay(),
+      });
+    });
+    storyAudio.addEventListener("error", () => {
+      if (!storyAudioKey || !storyAudio.getAttribute("src")) return;
+      storyDispatch({ type: "fail", key: storyAudioKey, reason: "error" });
+      toast("Couldn't play this audio");
+    });
+    if ("mediaSession" in navigator) {
+      const press = () => storyState.current && storyDispatch({ type: "press", key: storyState.current });
+      const handlers = {
+        play: press,
+        pause: press,
+        nexttrack: () => {
+          const entry = storyLessons.get(storyState.current);
+          const next = entry && WikiStories.nextKey(entry.order, storyState.current, storyState.failed);
+          if (next) storyDispatch({ type: "press", key: next, duration: storyLessons.get(next)?.lesson.durationSec });
+        },
+      };
+      Object.entries(handlers).forEach(([action, handler]) => {
+        try {
+          navigator.mediaSession.setActionHandler(action, handler);
+        } catch {
+          /* Unsupported action. */
+        }
+      });
+    }
+    return storyAudio;
+  }
+
+  function pauseVideoPlayers() {
+    try {
+      if (ytPlayer && typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
+    } catch {
+      /* Player not ready. */
+    }
+    if (biliVideo && !biliVideo.paused) biliVideo.pause();
+  }
+
+  function startStoryAudio(key) {
+    const entry = storyLessons.get(key);
+    if (!entry || !storyStore) {
+      storyDispatch({ type: "fail", key, reason: "missing" });
+      return;
+    }
+    const audio = ensureStoryAudio();
+    pauseVideoPlayers();
+    storyStore.audioUrl(entry.lesson).then(
+      (url) => {
+        if (storyState.current !== key) return;
+        if (!url) {
+          storyDispatch({ type: "fail", key, reason: "missing" });
+          toast("Audio isn't ready yet");
+          return;
+        }
+        storyAudioKey = key;
+        if (audio.getAttribute("src") !== url) audio.src = url;
+        audio.currentTime = 0;
+        if (storyState.status !== "loading") return;
+        audio.play().catch(() => storyDispatch({ type: "paused", key }));
+      },
+      () => {
+        if (storyState.current !== key) return;
+        storyDispatch({ type: "fail", key, reason: "error" });
+        toast("Couldn't load this audio");
+      }
+    );
+  }
+
+  function storyDispatch(action) {
+    if (!storyState) return;
+    const prev = storyState;
+    storyState = WikiStories.reduce(prev, action);
+    const next = storyState;
+    if (next.current !== prev.current) {
+      if (storyAudio && !storyAudio.paused) storyAudio.pause();
+      if (next.current && next.status === "loading") startStoryAudio(next.current);
+    } else if (next.current) {
+      if (next.status === "paused" && prev.status !== "paused" && storyAudio && !storyAudio.paused) {
+        storyAudio.pause();
+      } else if (next.status === "resuming" && prev.status !== "resuming") {
+        if (storyAudioKey === next.current && storyAudio?.getAttribute("src")) {
+          pauseVideoPlayers();
+          storyAudio.play().catch(() => storyDispatch({ type: "paused", key: next.current }));
+        } else {
+          storyState = { ...storyState, status: "loading" };
+          startStoryAudio(next.current);
+        }
+      }
+    }
+    if (prev !== storyState) paintStories();
+  }
+
+  function stopStoryAudio() {
+    if (!storyState || !storyState.current) return;
+    if (storyAudio && !storyAudio.paused) storyAudio.pause();
+    storyDispatch({ type: "stop" });
+  }
+
+  function seekStory(row, ratio) {
+    const key = row.dataset.storyKey;
+    if (!storyAudio || storyState.current !== key || storyAudioKey !== key) return;
+    const duration = storyAudio.duration || storyDuration(key);
+    if (!duration) return;
+    storyAudio.currentTime = Math.max(0, Math.min(duration, ratio * duration));
+  }
+
+  function bindStoryLists(scope) {
+    if (!scope || scope.dataset.storyBound) return;
+    scope.dataset.storyBound = "1";
+    scope.addEventListener("click", (event) => {
+      const row = event.target.closest(".story-row[data-story-key]");
+      if (!row) return;
+      const key = row.dataset.storyKey;
+      if (event.target.closest(".story-toggle")) {
+        storyDispatch({ type: "toggle", key });
+        return;
+      }
+      if (event.target.closest("[data-story-play]")) {
+        storyDispatch({ type: "press", key, duration: storyLessons.get(key)?.lesson.durationSec });
+        return;
+      }
+      const bar = event.target.closest(".story-bar");
+      if (bar) {
+        const rect = bar.getBoundingClientRect();
+        if (rect.width) seekStory(row, (event.clientX - rect.left) / rect.width);
+      }
+    });
+    scope.addEventListener("keydown", (event) => {
+      const bar = event.target.closest(".story-bar");
+      if (!bar || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      const row = bar.closest(".story-row");
+      const duration = storyDuration(row.dataset.storyKey);
+      if (!duration || !storyAudio) return;
+      const now = storyAudio.currentTime;
+      const target =
+        event.key === "Home" ? 0 : event.key === "End" ? duration : now + (event.key === "ArrowRight" ? 5 : -5);
+      seekStory(row, target / duration);
+      event.preventDefault();
+    });
+    scope.addEventListener("change", (event) => {
+      if (event.target.matches("[data-story-autoplay]")) setStoryAutoplay(event.target.checked);
+    });
+  }
+
+  function storyEntryForVideo(entries, video) {
+    return (
+      entries.find((entry) => entry.slug === video.slug) ||
+      (video.video_id ? entries.find((entry) => entry.videoId && entry.videoId === video.video_id) : null) ||
+      null
+    );
+  }
+
+  async function mountStorySection(video) {
+    const section = document.getElementById("story-section");
+    if (!section || !storyStore) return;
+    const index = await storyStore.loadIndex();
+    const entry = index.status === "ok" ? storyEntryForVideo(index.entries, video) : null;
+    if (!entry) return;
+    let story = null;
+    try {
+      story = await storyStore.loadStory(entry.slug);
+    } catch {
+      story = null;
+    }
+    if (!story || currentVideo?.slug !== video.slug || !section.isConnected) return;
+    section.innerHTML = `
+      <div class="story-heading">
+        <div>
+          <span class="eyebrow">${story.lessons.length} lesson${story.lessons.length === 1 ? "" : "s"} · tap to read, play to listen</span>
+          <h2 id="story-title" class="section-title">Story</h2>
+        </div>
+        ${storyAutoplayHtml()}
+      </div>
+      ${storyListHtml(story)}`;
+    section.hidden = false;
+    bindStoryLists(section);
+    paintStories();
+  }
+
+  function storiesEmptyHtml(result) {
+    const hint =
+      result.status === "no-token"
+        ? `Connect GitHub sync in <a href="${esc(FLASHCARDS_URL)}">Cards</a> to load them on this device.`
+        : result.status === "error"
+          ? "GitHub could not be reached just now."
+          : "Each new video gets a short story per lesson, with audio to listen to.";
+    return `
+      <div class="empty-state story-empty">
+        <div aria-hidden="true">🎧</div>
+        <h2>Stories appear here for new insights</h2>
+        <p>${hint}</p>
+        ${result.status === "error" ? `<button type="button" class="secondary-action" id="stories-retry">Try again</button>` : ""}
+      </div>`;
+  }
+
+  function storyGroupHtml(entry, story) {
+    const video = allVideos().find((v) => v.slug === entry.slug) || null;
+    const title = story?.videoTitle || video?.title || entry.slug;
+    const meta = [story?.channel || (video ? creatorLabel(video.creator) : ""), formatUpdated(entry.generatedAt)]
+      .filter(Boolean)
+      .join(" · ");
+    const headingId = `story-group-${entry.slug.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+    return `
+      <section class="story-group" aria-labelledby="${headingId}">
+        <div class="story-group-head">
+          <div>
+            ${meta ? `<span class="eyebrow">${esc(meta)}</span>` : ""}
+            <h2 id="${headingId}">${esc(title)}</h2>
+          </div>
+          ${
+            video
+              ? `<button type="button" class="text-action" data-open-video="${esc(video.slug)}">Video</button>`
+              : ""
+          }
+        </div>
+        ${story ? storyListHtml(story) : `<div class="missing-insights">This story is not available right now.</div>`}
+      </section>`;
+  }
+
+  async function renderStories() {
+    destroyPlayer();
+    setChrome({ title: "Stories", showBack: false, showTabs: false, activeTab: "stories", showNav: true });
+    currentVideo = null;
+    currentInsights = null;
+    if (!root.querySelector(".stories-page")) root.innerHTML = `<div class="empty">Loading stories…</div>`;
+    const result = storyStore
+      ? await storyStore.loadIndex()
+      : { status: "no-token", entries: [] };
+    if (parseRoute().name !== "stories") return;
+    if (result.status !== "ok") {
+      root.innerHTML = storiesEmptyHtml(result);
+      document.getElementById("stories-retry")?.addEventListener("click", () => {
+        storyStore.loadIndex({ refresh: true }).then(() => route());
+      });
+      return;
+    }
+    const entries = result.entries.slice(0, storyPageLimit);
+    const stories = await Promise.all(entries.map((entry) => storyStore.loadStory(entry.slug).catch(() => null)));
+    if (parseRoute().name !== "stories") return;
+    const lessonTotal = result.entries.reduce((sum, entry) => sum + entry.lessons, 0);
+    const y = window.scrollY;
+    const rerender = !!root.querySelector(".stories-page");
+    root.innerHTML = `
+      <div class="stories-page">
+        <section class="stories-hero" aria-labelledby="stories-title">
+          <span class="eyebrow">Listen and remember</span>
+          <h2 id="stories-title">${result.entries.length} ${result.entries.length === 1 ? "video" : "videos"} · ${lessonTotal} ${
+            lessonTotal === 1 ? "lesson" : "lessons"
+          }</h2>
+          <p>Tap a lesson to read its story. Press play to listen.</p>
+          ${storyAutoplayHtml()}
+        </section>
+        ${entries.map((entry, i) => storyGroupHtml(entry, stories[i])).join("")}
+        ${
+          result.entries.length > entries.length
+            ? `<button type="button" class="secondary-action stories-more" id="stories-more">Show older stories</button>`
+            : ""
+        }
+      </div>`;
+    const page = root.querySelector(".stories-page");
+    bindStoryLists(page);
+    page.querySelectorAll("[data-open-video]").forEach((button) => {
+      button.addEventListener("click", () => openVideo(button.dataset.openVideo));
+    });
+    document.getElementById("stories-more")?.addEventListener("click", () => {
+      storyPageLimit += STORIES_PAGE;
+      renderStories();
+    });
+    paintStories();
+    if (rerender) window.scrollTo({ top: y, behavior: "auto" });
+    else restoreReturnScroll();
+  }
+
   function qaLead(marker) {
     const value = String(marker || "").trim();
     if (!value) return `<span class="emoji" aria-hidden="true">💡</span>`;
@@ -2530,10 +3043,12 @@
       <div id="detail-labels" class="detail-labels"></div>
       ${keywordChips(v.keywords, 8)}
       ${v.video_id ? infographicBlockHtml(v) : ""}
+      <section id="story-section" class="story-section" aria-labelledby="story-title" hidden></section>
       <div id="detail-body" role="tabpanel" tabindex="0"><div class="empty">Loading…</div></div>
     `;
     paintDetailLabels();
     if (v.video_id) bindInfographic(v);
+    mountStorySection(v);
     root.querySelectorAll(".kw-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         navigate(
@@ -2799,9 +3314,13 @@
       return;
     }
     const r = parseRoute();
+    const routeKey = r.name === "detail" ? `detail:${r.slug}` : r.name;
+    if (routeKey !== renderedRouteKey) stopStoryAudio();
+    renderedRouteKey = routeKey;
     if (r.name === "detail") await renderDetail(r.slug);
     else if (r.name === "browse") renderBrowse(r);
     else if (r.name === "progress") renderProgress();
+    else if (r.name === "stories") await renderStories();
     else renderHome(r);
     if (focusView) {
       requestAnimationFrame(() => {
@@ -2820,6 +3339,7 @@
     const routes = {
       home: sub ? `#/?sub=${encodeURIComponent(sub)}` : "#/",
       browse: browseHash({ sub }),
+      stories: "#/stories",
       progress: "#/progress",
     };
     navigate(routes[button.dataset.tab] || "#/");
