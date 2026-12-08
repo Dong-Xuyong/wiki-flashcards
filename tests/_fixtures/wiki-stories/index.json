@@ -1,0 +1,26 @@
+[
+  {
+    "_testFixture": "TEST-ONLY fake data",
+    "slug": "fixture-older-insight",
+    "videoId": "FIXTURE0002",
+    "generatedAt": "2026-12-07T09:30:00+00:00",
+    "lessons": 2,
+    "audioBytes": 480000
+  },
+  {
+    "_testFixture": "TEST-ONLY fake data",
+    "slug": "fixture-newest-insight",
+    "videoId": "FIXTURE0001",
+    "generatedAt": "2026-12-08T16:00:00+00:00",
+    "lessons": 3,
+    "audioBytes": 744000
+  },
+  {
+    "_testFixture": "TEST-ONLY fake data: stale duplicate, must be dropped",
+    "slug": "fixture-newest-insight",
+    "videoId": "FIXTURE0001",
+    "generatedAt": "2026-12-01T16:00:00+00:00",
+    "lessons": 1,
+    "audioBytes": 1
+  }
+]

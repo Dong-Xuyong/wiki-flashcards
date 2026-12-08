@@ -8,6 +8,13 @@
  *       GET only, same Contents request and token as load/save. Does not
  *       prompt. Resolves null when there is no token, the file is missing
  *       (404), or the body is empty. Never writes. save refuses "*-agent".
+ *   GhSync.hasToken() -> boolean
+ *   GhSync.readRaw(path)  -> Promise<string|null>
+ *   GhSync.readBlob(path) -> Promise<Blob|null>
+ *       GET any repo path with Accept: application/vnd.github.raw, so the
+ *       body is the file itself (no base64 .content, no 1 MB JSON cap).
+ *       Same token and 401 handling as read. Resolve null when there is no
+ *       token or the file is missing (404). Never prompt, never write.
  */
 (function (global) {
   "use strict";
@@ -94,6 +101,48 @@
     });
   }
 
+  function hasToken() {
+    return !!peekConfig();
+  }
+
+  function requestRaw(path, init) {
+    var cfg = peekConfig();
+    if (!cfg) return Promise.resolve(null);
+    var clean = String(path || "").replace(/^\/+/, "");
+    if (!clean || /(^|\/)\.\.(\/|$)/.test(clean)) {
+      return Promise.reject(new Error("Invalid path"));
+    }
+    var encoded = clean.split("/").map(encodeURIComponent).join("/");
+    return fetch(API + cfg.repo + "/contents/" + encoded, {
+      method: "GET",
+      cache: (init && init.cache) || "default",
+      headers: {
+        Authorization: "Bearer " + cfg.token,
+        Accept: "application/vnd.github.raw",
+      },
+    }).then(function (res) {
+      if (res.status === 401) {
+        localStorage.removeItem(CONFIG_KEY);
+        throw new Error("GitHub token rejected; you will be asked for a new one");
+      }
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("GitHub error " + res.status);
+      return res;
+    });
+  }
+
+  function readRaw(path) {
+    return requestRaw(path, { cache: "no-store" }).then(function (res) {
+      return res ? res.text() : null;
+    });
+  }
+
+  function readBlob(path) {
+    return requestRaw(path).then(function (res) {
+      return res ? res.blob() : null;
+    });
+  }
+
   function save(appId, getPayload, applyPayload) {
     if (isAgentSideFile(appId)) {
       return Promise.reject(new Error("Agent side files are read-only"));
@@ -137,5 +186,12 @@
     });
   }
 
-  global.GhSync = { save: save, load: load, read: read };
+  global.GhSync = {
+    save: save,
+    load: load,
+    read: read,
+    hasToken: hasToken,
+    readRaw: readRaw,
+    readBlob: readBlob,
+  };
 })(typeof window !== "undefined" ? window : globalThis);

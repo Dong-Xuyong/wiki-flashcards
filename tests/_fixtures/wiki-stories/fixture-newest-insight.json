@@ -1,0 +1,62 @@
+{
+  "_testFixture": "TEST-ONLY fake data. Not a real insight, not shipped, not in progress-sync.",
+  "version": 1,
+  "id": "story_fixture-newest-insight",
+  "insightId": "ins_fixture-newest-insight",
+  "slug": "fixture-newest-insight",
+  "videoId": "FIXTURE0001",
+  "videoUrl": "https://youtu.be/FIXTURE0001",
+  "videoTitle": "Fixture: How small daily reps beat big plans",
+  "channel": "Fixture Channel",
+  "transcriptPath": "youtube-wiki/raw/FIXTURE0001.md",
+  "generatedAt": "2026-12-08T16:00:00+00:00",
+  "model": "fixture-model",
+  "supervisorModel": "fixture-model",
+  "voice": "en-US-AndrewNeural",
+  "language": "en",
+  "lessons": [
+    {
+      "n": 2,
+      "title": "Shrink the first step until it feels silly",
+      "lesson": "Make the first action so small that skipping it would feel more awkward than doing it.",
+      "story": "You sit down to write and the blank page stares back. Instead of promising yourself a chapter, you promise one sentence. Just one. It feels almost silly, so you type it.\n\nThen another sentence shows up, because starting was the hard part and you already did it. Ten minutes later you have a paragraph you did not plan to write.",
+      "takeaway": "I start with one sentence, not one chapter.",
+      "lifeTags": ["thesis", "writing"],
+      "audio": "wiki-stories-audio/fixture-newest-insight/2.mp3",
+      "durationSec": 48.2,
+      "bytes": 193000,
+      "words": 62
+    },
+    {
+      "n": 1,
+      "title": "Reps beat plans",
+      "lesson": "A tiny action repeated daily compounds faster than a perfect plan you never start, so protect the streak before the size.",
+      "story": "You open your notes on a Monday morning and see the plan you wrote three weeks ago. It is beautiful, colour coded, and untouched. Today you try something different: one small rep, five minutes, before coffee.\n\nOn Tuesday you do it again. By Friday the rep is the easy part of your day, and the plan finally has something to stand on.",
+      "takeaway": "I protect the streak first and grow the size later.",
+      "phraseToSteal": "Small enough to start, steady enough to stack.",
+      "lifeTags": ["habits", "zara"],
+      "audio": "wiki-stories-audio/fixture-newest-insight/1.mp3",
+      "durationSec": 62.4,
+      "bytes": 250000,
+      "words": 71
+    },
+    {
+      "n": 3,
+      "title": "Track the rep, not the result",
+      "lesson": "Measure whether you showed up, because results lag and reps are fully in your control.",
+      "story": "You keep a tiny tick sheet on the fridge. No weights, no word counts, just a tick for showing up. On bad days the tick still counts.\n\nA month later the results arrive almost by accident, and the sheet shows you exactly why.",
+      "takeaway": "I count the days I showed up.",
+      "lifeTags": ["habits"],
+      "audio": "wiki-stories-audio/fixture-newest-insight/3.mp3",
+      "durationSec": 41,
+      "bytes": 164000,
+      "words": 51
+    },
+    {
+      "n": 1,
+      "title": "Duplicate n, must be dropped",
+      "lesson": "",
+      "story": ""
+    }
+  ]
+}
