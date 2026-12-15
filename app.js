@@ -7,13 +7,13 @@
   const GRADE_KEYS = ["again", "hard", "good", "easy"];
   const GRADE_LABELS = ["Again", "Hard", "Good", "Easy"];
   const ROUTE_TITLES = {
-    home: "Home · Wiki Review Cards",
-    library: "Library · Wiki Review Cards",
-    study: "Study · Wiki Review Cards",
-    analytics: "Progress · Wiki Review Cards",
-    aws: "AWS Cloud Practitioner",
-    concept: "Concept · Wiki Review Cards",
-    video: "Video · Wiki Review Cards",
+    home: "Study",
+    library: "Library",
+    study: "Study",
+    analytics: "Progress",
+    aws: "AWS",
+    concept: "Concept",
+    video: "Video",
   };
 
   // Insights is a sub-folder of this app. Relative so it resolves on every host.
@@ -186,8 +186,15 @@
     }
     save();
     const goal = (session && session.goal) || dailyGoal(null);
+    noteDailyAnswer(slug, goal, { grade: g });
+  }
+
+  // One counted answer toward today's goal. Mark as known uses this without a grade.
+  function noteDailyAnswer(slug, goal, extra) {
     const before = todayReviews();
-    window.WikiAnalytics?.record({ type: "review", slug, grade: g });
+    const event = { type: "review", slug };
+    if (extra && extra.grade != null) event.grade = extra.grade;
+    window.WikiAnalytics?.record(event);
     const after = window.WikiAnalytics?.getSummary?.()?.today?.reviews ?? (before + 1);
     if (before < goal && after >= goal) {
       window.WikiAnalytics?.record({ type: "daily_goal_met" });
@@ -357,7 +364,9 @@
   }
 
   function setChrome(title, meta, showBack) {
-    topTitle.textContent = title;
+    const name = title || "Study";
+    topTitle.textContent = name;
+    document.title = name;
     topMeta.textContent = meta || "";
     backBtn.classList.toggle("hidden", !showBack);
   }
@@ -469,7 +478,7 @@
   function render() {
     const r = parseRoute();
     maybePauseSession(r.name);
-    document.title = ROUTE_TITLES[r.name] || "Wiki Review Cards";
+    document.title = ROUTE_TITLES[r.name] || "Study";
     tabs.forEach((b) => {
       const on = b.dataset.tab === TAB_FOR[r.name];
       b.classList.toggle("active", on);
@@ -496,7 +505,7 @@
   }
 
   function renderAnalytics() {
-    setChrome("Analytics", "your progress", false);
+    setChrome("Progress", "your progress", false);
     root.innerHTML = `<div id="analytics-root"></div>`;
     const el = root.querySelector("#analytics-root");
     if (window.WikiAnalytics && typeof WikiAnalytics.render === "function") {
@@ -835,7 +844,7 @@
     const progress = progressFor(st.due);
     const xpLine = progress.level != null ? `Level ${progress.level}` : `${progress.xp || 0} XP`;
     const next = progress.nextBadge;
-    setChrome("Wiki Review Cards", studyChromeMeta(goal), false);
+    setChrome("Study", studyChromeMeta(goal), false);
     let html = `
       <section class="learning-hero" aria-labelledby="learning-title">
         <div class="hero-topline">
@@ -1023,7 +1032,7 @@
   function renderDetail(slug) {
     const c = bySlug[slug];
     if (!c) return renderMissing("Concept not found.");
-    setChrome(sectionLabel(c.section), "", true);
+    setChrome("Concept", "", true);
     if (detailReveal.slug !== slug) {
       detailReveal = { slug, on: false };
     }
@@ -1081,7 +1090,7 @@
     const st = stats({ videoSlug: slug });
     const queued = st.due + st.fresh;
     const thumb = thumbUrl(v);
-    setChrome("From this video", `${members.length} concepts`, true);
+    setChrome("Video", `${members.length} concepts`, true);
     root.innerHTML = `
       <div class="vid-hero">
         ${thumb ? `<img class="vid-hero-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
@@ -1146,15 +1155,6 @@
     go("#/study");
   }
 
-  function studyScopeTitle() {
-    if (!session) return "Study";
-    if (session.videoSlug) {
-      const v = videoOf(session.videoSlug);
-      return v ? v.title : "Study";
-    }
-    return session.sectionId ? sectionOf(session.sectionId).title : "Study";
-  }
-
   function studyProgressHtml() {
     const n = session.done + 1;
     const pct = session.total ? Math.round((n / session.total) * 100) : 0;
@@ -1207,6 +1207,7 @@
     if (!session || session.idx >= session.queue.length) return;
     const slug = session.queue[session.idx];
     markKnown(slug);
+    noteDailyAnswer(slug, (session && session.goal) || dailyGoal(null));
     setStudyStatus("Marked as known");
     let extra = 0;
     for (let i = session.queue.length - 1; i > session.idx; i--) {
@@ -1515,7 +1516,7 @@
     }
     const sec = sectionOf(c.section);
     const qa = reviewText(c);
-    setChrome(studyScopeTitle(), studyChromeMeta(session.goal), false);
+    setChrome("Study", studyChromeMeta(session.goal), false);
 
     if (!session.flipped) {
       root.innerHTML = `
@@ -1550,9 +1551,7 @@
       bindCardSwipe(root.querySelector("#card"));
       bindSwipeHint();
     } else {
-      const hardL = previewInterval(slug, 1);
       const goodL = previewInterval(slug, 2);
-      const easyL = previewInterval(slug, 3);
       root.innerHTML = `
         <div id="study-wrap">
           <div class="study-tools">${studyFullscreenBtn()}</div>
@@ -1568,10 +1567,7 @@
             ${videoRowsHtml((c.videos || []).slice(0, 2), true)}
           </div>
           <div class="grade-row">
-            <button type="button" class="grade-btn grade-again" data-g="0" aria-label="Again, repeat now">Again<small>now</small></button>
-            <button type="button" class="grade-btn grade-hard" data-g="1" aria-label="Hard, ${hardL}">Hard<small>${hardL}</small></button>
             <button type="button" class="grade-btn grade-good" data-g="2" aria-label="Good, ${goodL}">Good<small>${goodL}</small></button>
-            <button type="button" class="grade-btn grade-easy" data-g="3" aria-label="Easy, ${easyL}">Easy<small>${easyL}</small></button>
             <button type="button" class="known-btn mark-known" id="mark-known-btn" aria-label="Mark as known">Mark as known</button>
           </div>
         </div>
@@ -1721,7 +1717,7 @@
     const n = Number(e.key);
     if (n >= 1 && n <= 4) {
       e.preventDefault();
-      applySessionGrade(n - 1);
+      applySessionGrade(2);
     }
   });
   window.addEventListener("hashchange", () => {

@@ -124,7 +124,7 @@ const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 assert.match(css, /\.agent-chevron::before \{ content: "▸"; \}/);
 assert.match(css, /\.agent-fold\[open\] > \.agent-fold-summary \.agent-chevron::before \{ content: "▾"; \}/);
 assert.match(css, /\.agent-fold-summary:focus-visible/);
-assert.match(app, /Wiki Review Cards/);
+assert.match(app, /setChrome\("Study"/);
 assert.match(app, /function emojiTag/);
 assert.match(app, /row-emoji/);
 assert.match(app, /detail-emoji/);
