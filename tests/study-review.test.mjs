@@ -75,6 +75,7 @@ assert.match(app, /wiki-flashcards-study-cats/);
 assert.match(app, /wiki-flashcards-swipe-hint/);
 assert.match(app, /applySessionGrade\(StudyGestures\.gradeFor\(action\)\)/);
 assert.match(app, /class="answer-swipe-hint"/);
+assert.match(app, /answer-swipe-hint[\s\S]{0,500}class="a-text"/);
 assert.match(app, /Swipe right = Good/);
 assert.match(app, /Swipe left = Again/);
 assert.match(app, /id="mark-known-btn"/);

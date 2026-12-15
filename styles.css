@@ -1640,8 +1640,7 @@ html.dark #swipe-hint-ok { color: #06221f; }
   font-weight: 500;
 }
 .flashcard .answer-swipe-hint {
-  margin-top: auto;
-  padding-top: 14px;
+  margin: -4px 0 12px;
   text-align: center;
   color: var(--text-mute);
   font-size: clamp(0.62rem, 2.7vw, 0.74rem);
