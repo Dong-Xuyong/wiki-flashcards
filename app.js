@@ -1558,13 +1558,13 @@
           <div class="flashcard" id="card">
             <div class="swipe-label" aria-hidden="true"></div>
             <div class="side-label" style="color:${sec.color}">Answer</div>
+            <p class="answer-swipe-hint">👉 Swipe right = Good · 👈 Swipe left = Again</p>
             ${emojiTag(c, "div", "card-emoji small")}
             <div class="a-text">${rich(qa.a)}</div>
             ${c.x ? `<div class="x-text"><span class="x-label">Example</span>${rich(c.x)}</div>` : ""}
             <div class="concept-name">${esc(c.title)}</div>
             ${c.keywords.length ? `<div class="kw-row" style="margin-top:10px">${c.keywords.slice(0, 5).map((k) => `<span class="kw">${esc(k)}</span>`).join("")}</div>` : ""}
             ${videoRowsHtml((c.videos || []).slice(0, 2), true)}
-            <p class="answer-swipe-hint">👉 Swipe right = Good · 👈 Swipe left = Again</p>
           </div>
           <div class="grade-row">
             <button type="button" class="known-btn mark-known" id="mark-known-btn" aria-label="Mark as known">Mark as known</button>
