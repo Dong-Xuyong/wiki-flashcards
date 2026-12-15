@@ -1139,8 +1139,10 @@
   }
 
   function setChrome({ title, showBack, showTabs, activeTab = "", showNav = true }) {
-    topTitle.textContent = title || "YouTube Wiki Insights";
-    topTitle.classList.toggle("hidden", !!showTabs);
+    const name = title || "Wiki";
+    topTitle.textContent = name;
+    document.title = name;
+    topTitle.classList.remove("hidden");
     backBtn.classList.toggle("hidden", !showBack);
     tabToggle.classList.toggle("hidden", !showTabs);
     fab.classList.toggle("hidden", !showTabs);
@@ -1353,7 +1355,7 @@
   function renderHome(state = {}) {
     destroyPlayer();
     setChrome({
-      title: "YouTube Wiki Insights",
+      title: "Wiki",
       showBack: false,
       showTabs: false,
       activeTab: "home",
@@ -1508,7 +1510,7 @@
   function renderBrowse(state) {
     destroyPlayer();
     setChrome({
-      title: "Browse videos",
+      title: "Browse",
       showBack: false,
       showTabs: false,
       activeTab: "browse",
@@ -1692,7 +1694,7 @@
   function renderProgress() {
     destroyPlayer();
     setChrome({
-      title: "Your progress",
+      title: "Progress",
       showBack: false,
       showTabs: false,
       activeTab: "progress",
@@ -3008,7 +3010,7 @@
     }
     destroyPlayer();
     discardInfographicOverlay();
-    setChrome({ title: "", showBack: true, showTabs: true, showNav: false });
+    setChrome({ title: "Video", showBack: true, showTabs: true, showNav: false });
     currentVideo = v;
     panel = "insights";
     const startAt = v.video_id ? getSavedSeconds(v.video_id) : 0;
@@ -3207,7 +3209,7 @@
       return;
     }
 
-    setChrome({ title: "Creating…", showBack: true, showTabs: false, showNav: false });
+    setChrome({ title: "Creating", showBack: true, showTabs: false, showNav: false });
     root.innerHTML = `<div class="empty">Generating Insights from captions…<br/><span class="muted">This stays in your browser until you ingest it into the wiki.</span></div>`;
 
     try {

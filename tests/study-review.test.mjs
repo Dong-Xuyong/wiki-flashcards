@@ -74,5 +74,27 @@ assert.match(app, /StudyGestures\.gestureAction/);
 assert.match(app, /wiki-flashcards-study-cats/);
 assert.match(app, /wiki-flashcards-swipe-hint/);
 assert.match(app, /applySessionGrade\(StudyGestures\.gradeFor\(action\)\)/);
+assert.match(app, /class="grade-btn grade-good"/);
+assert.match(app, /Mark as known/);
+assert.doesNotMatch(app, /grade-btn grade-again/);
+assert.doesNotMatch(app, /grade-btn grade-hard/);
+assert.doesNotMatch(app, /grade-btn grade-easy/);
+assert.match(app, /applySessionGrade\(2\)/);
+assert.doesNotMatch(app, /applySessionGrade\(n - 1\)/);
+
+const indexHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const insightsHtml = fs.readFileSync(new URL("../insights/index.html", import.meta.url), "utf8");
+assert.match(indexHtml, /aria-label="Back to apps hub"/);
+assert.match(indexHtml, />Study</);
+assert.doesNotMatch(indexHtml, /dong-home-link/);
+assert.match(insightsHtml, /aria-label="Back to apps hub"/);
+assert.match(insightsHtml, />Wiki</);
+assert.doesNotMatch(insightsHtml, /dong-home-link/);
+assert.match(app, /setChrome\("Study"/);
+assert.match(app, /setChrome\("Library"/);
+assert.match(app, /setChrome\("Progress"/);
+assert.match(app, /setChrome\("Concept"/);
+assert.match(app, /setChrome\("Video"/);
+assert.match(app, /noteDailyAnswer\(slug/);
 
 console.log("study review tests passed");
