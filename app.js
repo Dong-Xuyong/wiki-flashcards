@@ -1551,7 +1551,6 @@
       bindCardSwipe(root.querySelector("#card"));
       bindSwipeHint();
     } else {
-      const goodL = previewInterval(slug, 2);
       root.innerHTML = `
         <div id="study-wrap">
           <div class="study-tools">${studyFullscreenBtn()}</div>
@@ -1565,16 +1564,13 @@
             <div class="concept-name">${esc(c.title)}</div>
             ${c.keywords.length ? `<div class="kw-row" style="margin-top:10px">${c.keywords.slice(0, 5).map((k) => `<span class="kw">${esc(k)}</span>`).join("")}</div>` : ""}
             ${videoRowsHtml((c.videos || []).slice(0, 2), true)}
+            <p class="answer-swipe-hint">👉 Swipe right = Good · 👈 Swipe left = Again</p>
           </div>
           <div class="grade-row">
-            <button type="button" class="grade-btn grade-good" data-g="2" aria-label="Good, ${goodL}">Good<small>${goodL}</small></button>
             <button type="button" class="known-btn mark-known" id="mark-known-btn" aria-label="Mark as known">Mark as known</button>
           </div>
         </div>
         ${swipeHintHtml()}`;
-      root.querySelectorAll(".grade-btn").forEach((b) => {
-        b.onclick = () => applySessionGrade(Number(b.dataset.g));
-      });
       const knownBtn = root.querySelector("#mark-known-btn");
       if (knownBtn) knownBtn.onclick = () => markSessionKnown();
       bindStudyFullscreen();

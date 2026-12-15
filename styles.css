@@ -1639,6 +1639,17 @@ html.dark #swipe-hint-ok { color: #06221f; }
   font-size: 0.78rem;
   font-weight: 500;
 }
+.flashcard .answer-swipe-hint {
+  margin-top: auto;
+  padding-top: 14px;
+  text-align: center;
+  color: var(--text-mute);
+  font-size: clamp(0.62rem, 2.7vw, 0.74rem);
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
 
 .hint-btn {
   align-self: flex-start;
