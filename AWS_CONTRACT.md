@@ -32,7 +32,7 @@ Keep `app`, `schemaVersion`, and `owner`. Keep the four domain ids. Change a `we
 - `time`: `HH:MM` in Europe/Lisbon, or `null`.
 - `booked`: `true` only once Dong confirms the booking.
 - `passScore`: `700`.
-- `updatedAt`: set it when you change the exam.
+- `updatedAt`: set it when you change the exam. Use the timestamp form below.
 
 ## Topics
 
@@ -40,7 +40,7 @@ Each topic object:
 - `id`: `tp_` plus 6 characters from `a-z` and `0-9`.
 - `domainId`: `d1` to `d4`.
 - `title`: string.
-- `confidence`: 1 to 5, or `null` when not rated. Only Dong rates it; never invent it.
+- `confidence`: 1 to 5, or `null` when not rated. Only Dong rates it by hand; never invent a score. A course section quiz may set it from the bands in Course progress.
 - `lastReviewed`: `YYYY-MM-DD` or `null`.
 - `notes`: string.
 - `links`: array of `{ label, url }`, http or https only.
@@ -60,6 +60,50 @@ Each test object:
 - `updatedAt`, and optional `deleted`.
 
 Use only scores that Dong reports. Never invent one.
+
+## Course progress (optional)
+
+The AWS tab stores the guided CLF-C02 course in the same `aws-study.json` file. Older files omit `course`. Readers ignore it. Writers must preserve it, and must preserve unknown keys on topics (including `courseSectionId`).
+
+`course` is optional:
+
+```json
+{
+  "videoId": "7HKot-brXFE",
+  "currentSectionId": "intro",
+  "streak": { "count": 1, "lastDate": "2026-12-16" },
+  "sections": {
+    "intro": {
+      "correct": 4,
+      "total": 5,
+      "passed": true,
+      "answers": { "intro-1": 0 },
+      "updatedAt": "2026-12-16T12:00:00+00:00"
+    }
+  },
+  "updatedAt": "2026-12-16T12:00:00+00:00"
+}
+```
+
+Every `updatedAt` (the file, the exam, a topic, a practice test, `course`, and each course section) is the current Europe/Lisbon civil time with an explicit numeric offset from `Intl`, such as `2026-12-16T12:00:00+00:00` in winter and `2026-07-15T13:00:00+01:00` in summer. Never write a trailing `Z`. `lastReviewed` and `streak.lastDate` stay `YYYY-MM-DD` in Europe/Lisbon. Merge compares timestamps with `Date.parse`, so an old `Z` value and a new offset value order by instant, not by string.
+
+- `videoId`: the YouTube id, or `null`.
+- `currentSectionId`: the section to resume, or `null`.
+- `streak.count`: integer. `streak.lastDate`: `YYYY-MM-DD` in Europe/Lisbon, or `null`. A submitted section quiz counts for that day. The count rises by one when `lastDate` was yesterday, and resets to 1 when the last day is older.
+- `sections`: map of course section id to the latest attempt. `answers` maps question id to the chosen option index. `passed` is true when `correct / total` is at least 80%.
+- Merge `course` like this: the side with the newer `course.updatedAt` (parsed with `Date.parse`) supplies `streak`, `currentSectionId`, and `videoId`. Union `sections` by id, and the newer section `updatedAt` wins the same way. Do not drop a section that exists on only one side. Equal instants keep the local side.
+
+Lesson text (sections, deep dives, questions) is not stored here. It lives in `data/aws-course.json` in the wiki-flashcards repo.
+
+Each lesson also has a topic so the Domains list can show it. The topic id is `tp_` plus 6 characters. Optional `courseSectionId` is the lesson id. The app sets `confidence` from the latest quiz, which is what Readiness and Weakest topics already read:
+
+- 90–100% → 5
+- 80–89% → 4
+- 60–79% → 3
+- 40–59% → 2
+- below 40% → 1
+
+`lastReviewed` is the Lisbon date of that attempt. A later manual 1–5 rating still wins until the next quiz. Section quizzes are not copied into `practiceTests`, so a short lesson does not replace a full practice-exam score. Per-domain quiz percent is the sum of `correct` and `total` on that domain's section attempts.
 
 ## Write rules
 

@@ -167,6 +167,8 @@
     out.domains = normalizeDomains(src.domains);
     out.topics = (Array.isArray(src.topics) ? src.topics : []).map(normalizeTopic).filter(Boolean);
     out.practiceTests = (Array.isArray(src.practiceTests) ? src.practiceTests : []).map(normalizeTest).filter(Boolean);
+    if (src.course && typeof src.course === "object" && !Array.isArray(src.course)) out.course = normalizeCourse(src.course);
+    else delete out.course;
     return out;
   }
 
@@ -244,6 +246,8 @@
     out.domains = mergeDomains(left.domains, right.domains, remoteWins);
     out.topics = mergeArray(left.topics, right.topics);
     out.practiceTests = mergeArray(left.practiceTests, right.practiceTests);
+    out.course = mergeCourse(left.course, right.course);
+    if (!out.course) delete out.course;
     return out;
   }
 
@@ -322,6 +326,44 @@
     }
   }
 
+  function offsetFromZoneName(name) {
+    var match = String(name || "").match(/([+-])(\d{1,2})(?::(\d{2}))?/);
+    if (!match) return null;
+    var hours = match[2].padStart(2, "0");
+    var minutes = (match[3] || "00").padStart(2, "0");
+    return match[1] + hours + ":" + minutes;
+  }
+
+  function offsetFromWallClock(date, parts) {
+    var hour = parts.hour === "24" ? 0 : Number(parts.hour);
+    var wall = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), hour, Number(parts.minute), Number(parts.second));
+    var minutes = Math.round((wall - date.getTime()) / 60000);
+    var sign = minutes < 0 ? "-" : "+";
+    var abs = Math.abs(minutes);
+    return sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+  }
+
+  function lisbonTimestamp(now) {
+    var date = now instanceof Date ? now : new Date();
+    var parts = {};
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Lisbon",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "longOffset",
+    }).formatToParts(date).forEach(function (part) {
+      if (part.type !== "literal") parts[part.type] = part.value;
+    });
+    var hour = parts.hour === "24" ? "00" : parts.hour;
+    var offset = offsetFromZoneName(parts.timeZoneName) || offsetFromWallClock(date, parts);
+    return parts.year + "-" + parts.month + "-" + parts.day + "T" + hour + ":" + parts.minute + ":" + parts.second + offset;
+  }
+
   function daysLeft(date, today) {
     if (!isDate(date)) return null;
     var base = isDate(today) ? today : lisbonDate(new Date());
@@ -329,6 +371,239 @@
     var todayMs = Date.parse(base + "T00:00:00Z");
     if (!Number.isFinite(examMs) || !Number.isFinite(todayMs)) return null;
     return Math.round((examMs - todayMs) / 86400000);
+  }
+
+  function normalizeCourse(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var courseDoc = clone(raw);
+    courseDoc.videoId = raw.videoId == null || raw.videoId === "" ? null : String(raw.videoId);
+    courseDoc.currentSectionId = raw.currentSectionId == null || raw.currentSectionId === "" ? null : String(raw.currentSectionId);
+    var streak = raw.streak && typeof raw.streak === "object" ? clone(raw.streak) : {};
+    var count = Number(streak.count);
+    streak.count = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
+    streak.lastDate = isDate(streak.lastDate) ? streak.lastDate : null;
+    courseDoc.streak = streak;
+    var sections = {};
+    var src = raw.sections && typeof raw.sections === "object" && !Array.isArray(raw.sections) ? raw.sections : {};
+    Object.keys(src).forEach(function (id) {
+      var item = src[id];
+      if (!item || typeof item !== "object" || Array.isArray(item)) return;
+      var next = clone(item);
+      var correct = Number(item.correct);
+      var total = Number(item.total);
+      next.correct = Number.isFinite(correct) ? Math.max(0, Math.round(correct)) : 0;
+      next.total = Number.isFinite(total) ? Math.max(0, Math.round(total)) : 0;
+      next.passed = !!item.passed;
+      next.answers = item.answers && typeof item.answers === "object" && !Array.isArray(item.answers) ? clone(item.answers) : {};
+      sections[String(id)] = next;
+    });
+    courseDoc.sections = sections;
+    return courseDoc;
+  }
+
+  function mergeCourse(local, remote) {
+    if (!local && !remote) return null;
+    if (!local) return normalizeCourse(remote);
+    if (!remote) return normalizeCourse(local);
+    var left = normalizeCourse(local);
+    var right = normalizeCourse(remote);
+    if (!left) return right;
+    if (!right) return left;
+    var remoteWins = pickNewer(left, right) === "remote";
+    var primary = remoteWins ? right : left;
+    var secondary = remoteWins ? left : right;
+    var out = Object.assign(clone(secondary), clone(primary));
+    out.videoId = primary.videoId || secondary.videoId || null;
+    out.currentSectionId = primary.currentSectionId || secondary.currentSectionId || null;
+    out.streak = clone(primary.streak || { count: 0, lastDate: null });
+    var sections = {};
+    Object.keys(secondary.sections || {}).concat(Object.keys(primary.sections || {})).forEach(function (id) {
+      if (sections[id]) return;
+      var fromLocal = left.sections[id];
+      var fromRemote = right.sections[id];
+      if (!fromLocal) sections[id] = clone(fromRemote);
+      else if (!fromRemote) sections[id] = clone(fromLocal);
+      else sections[id] = mergeRecord(fromLocal, fromRemote);
+    });
+    out.sections = sections;
+    return out;
+  }
+
+  function shiftDate(iso, days) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return null;
+    var utc = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!Number.isFinite(utc)) return null;
+    var next = new Date(utc + days * 86400000);
+    var y = next.getUTCFullYear();
+    var m = String(next.getUTCMonth() + 1).padStart(2, "0");
+    var d = String(next.getUTCDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function confidenceFromScore(correct, total) {
+    var t = Number(total);
+    var c = Number(correct);
+    if (!Number.isFinite(t) || t <= 0 || !Number.isFinite(c)) return null;
+    var pct = (c / t) * 100;
+    if (pct >= 90) return 5;
+    if (pct >= 80) return 4;
+    if (pct >= 60) return 3;
+    if (pct >= 40) return 2;
+    return 1;
+  }
+
+  function scoreAnswers(section, answers) {
+    var questions = section && Array.isArray(section.questions) ? section.questions : [];
+    var correct = 0;
+    questions.forEach(function (question) {
+      if (!question) return;
+      var pick = answers ? answers[question.id] : undefined;
+      if (Number(pick) === Number(question.answer)) correct += 1;
+    });
+    return { correct: correct, total: questions.length };
+  }
+
+  function blankCourse(videoId) {
+    return {
+      videoId: videoId || null,
+      currentSectionId: null,
+      streak: { count: 0, lastDate: null },
+      sections: {},
+      updatedAt: null,
+    };
+  }
+
+  function applySectionResult(doc, section, answers, today, passPercent) {
+    var current = doc && typeof doc === "object" ? doc : {};
+    var scored = scoreAnswers(section, answers);
+    var bar = Number(passPercent);
+    if (!Number.isFinite(bar)) bar = 80;
+    var pct = scored.total ? (scored.correct / scored.total) * 100 : 0;
+    var passed = scored.total > 0 && pct >= bar;
+    var now = lisbonTimestamp();
+    var day = isDate(today) ? today : lisbonDate(new Date());
+    if (!current.course || typeof current.course !== "object") current.course = blankCourse(null);
+    if (!current.course.sections || typeof current.course.sections !== "object") current.course.sections = {};
+    if (!current.course.streak || typeof current.course.streak !== "object") current.course.streak = { count: 0, lastDate: null };
+    var streak = current.course.streak;
+    if (streak.lastDate !== day) {
+      var yesterday = shiftDate(day, -1);
+      streak.count = streak.lastDate === yesterday ? (Number(streak.count) || 0) + 1 : 1;
+      streak.lastDate = day;
+    }
+    current.course.sections[section.id] = {
+      correct: scored.correct,
+      total: scored.total,
+      passed: passed,
+      answers: clone(answers || {}),
+      updatedAt: now,
+    };
+    current.course.currentSectionId = section.id;
+    current.course.updatedAt = now;
+    var topic = (current.topics || []).filter(function (item) {
+      return item && item.id === section.topicId && !item.deleted;
+    })[0];
+    if (topic) {
+      topic.confidence = confidenceFromScore(scored.correct, scored.total);
+      topic.lastReviewed = day;
+      topic.updatedAt = now;
+    }
+    current.updatedAt = now;
+    return { correct: scored.correct, total: scored.total, passed: passed, pct: pct };
+  }
+
+  function sectionStates(sections, progress) {
+    var list = Array.isArray(sections) ? sections : [];
+    var saved = progress && progress.sections ? progress.sections : {};
+    var currentId = progress && progress.currentSectionId;
+    var firstOpen = null;
+    list.forEach(function (section) {
+      var row = saved[section.id];
+      if ((!row || !row.passed) && !firstOpen) firstOpen = section.id;
+    });
+    var current = firstOpen;
+    if (currentId && list.some(function (section) { return section.id === currentId; })) {
+      var chosen = saved[currentId];
+      if (!chosen || !chosen.passed) current = currentId;
+    }
+    var next = null;
+    var seenCurrent = !current;
+    list.forEach(function (section) {
+      if (seenCurrent && !next && section.id !== current) {
+        var row = saved[section.id];
+        if (!row || !row.passed) next = section.id;
+      }
+      if (section.id === current) seenCurrent = true;
+    });
+    return list.map(function (section) {
+      var row = saved[section.id];
+      var state = "later";
+      if (row && row.passed) state = "done";
+      else if (section.id === current) state = "current";
+      else if (section.id === next) state = "next";
+      return { id: section.id, state: state };
+    });
+  }
+
+  function domainQuizAccuracy(doc, pack, domainId) {
+    if (!pack || !Array.isArray(pack.sections)) return null;
+    var saved = doc && doc.course && doc.course.sections ? doc.course.sections : {};
+    var correct = 0;
+    var total = 0;
+    pack.sections.forEach(function (section) {
+      if (!section || section.domainId !== domainId) return;
+      var row = saved[section.id];
+      if (!row || !row.total) return;
+      correct += Number(row.correct) || 0;
+      total += Number(row.total) || 0;
+    });
+    if (!total) return null;
+    return { correct: correct, total: total, pct: (correct / total) * 100 };
+  }
+
+  function cardsFromCourse(pack) {
+    var cards = [];
+    var videoSlug = "aws-clf-c02-andrew-brown";
+    if (!pack || !Array.isArray(pack.sections)) {
+      return { section: null, video: null, cards: cards };
+    }
+    var letters = ["A", "B", "C", "D", "E", "F"];
+    pack.sections.forEach(function (section) {
+      (section.questions || []).forEach(function (question, index) {
+        if (!question) return;
+        var lines = (question.choices || []).map(function (choice, i) {
+          return (letters[i] || String(i + 1)) + ". " + choice;
+        });
+        var correct = (question.choices || [])[question.answer];
+        cards.push({
+          slug: "aws-clf-" + section.id + "-" + (question.id || String(index + 1)),
+          title: section.title || "AWS",
+          e: section.emoji || "",
+          q: String(question.prompt || "") + "\n\n" + lines.join("\n"),
+          a: String(correct || "") + (question.why ? "\n\n" + question.why : ""),
+          section: "aws",
+          keywords: ["AWS", "CLF-C02", section.title || ""],
+          videos: [videoSlug],
+          sources: 1,
+          related: [],
+        });
+      });
+    });
+    return {
+      section: { id: "aws", title: "AWS Cloud Practitioner", color: "#ff9900" },
+      video: {
+        slug: videoSlug,
+        title: pack.title || "AWS Certified Cloud Practitioner",
+        url: pack.url || "",
+        author: "Andrew Brown",
+        id: pack.videoId || "",
+        min: 827,
+        n: cards.length,
+        insights: 0,
+      },
+      cards: cards,
+    };
   }
 
   var core = {
@@ -339,6 +614,14 @@
     domainConfidence: domainConfidence,
     scorePct: scorePct,
     daysLeft: daysLeft,
+    confidenceFromScore: confidenceFromScore,
+    scoreAnswers: scoreAnswers,
+    applySectionResult: applySectionResult,
+    sectionStates: sectionStates,
+    domainQuizAccuracy: domainQuizAccuracy,
+    cardsFromCourse: cardsFromCourse,
+    mergeCourse: mergeCourse,
+    lisbonTimestamp: lisbonTimestamp,
   };
 
   function saveWithRetry(sync, getDoc, onRemote) {
@@ -366,7 +649,26 @@
   var saveAgain = false;
   var mounted = null;
   var booted = false;
-  var ui = { open: { d1: true }, addingDomain: "", editingId: "", showScore: false, formError: "" };
+  var ui = {
+    open: { d1: true },
+    addingDomain: "",
+    editingId: "",
+    showScore: false,
+    formError: "",
+    openSection: "",
+    picks: {},
+    retry: {},
+    playFrom: null,
+    celebrate: "",
+    scrollTo: "",
+  };
+  var course = null;
+  var courseState = "loading";
+  var courseLoadStarted = false;
+  var player = null;
+  var playerHost = null;
+  var pendingSeek = null;
+  var apiHooked = false;
 
   function hasToken() {
     try {
@@ -590,7 +892,7 @@
   }
 
   function stamp(record) {
-    var now = new Date().toISOString();
+    var now = lisbonTimestamp();
     if (record) record.updatedAt = now;
     doc.updatedAt = now;
     return now;
@@ -625,8 +927,8 @@
 
   function weakestTopics() {
     return liveTopics(doc).slice().sort(function (a, b) {
-      var aUnrated = a.confidence == null ? 0 : 1;
-      var bUnrated = b.confidence == null ? 0 : 1;
+      var aUnrated = a.confidence == null ? 1 : 0;
+      var bUnrated = b.confidence == null ? 1 : 0;
       if (aUnrated !== bUnrated) return aUnrated - bUnrated;
       var aConf = aUnrated ? Number(a.confidence) : 0;
       var bConf = bUnrated ? Number(b.confidence) : 0;
@@ -741,7 +1043,10 @@
       var open = !!ui.open[domain.id];
       var topics = liveTopics(doc, domain.id);
       var confidence = domainConfidence(doc, domain.id);
-      var avg = confidence == null ? "no topics" : "avg " + (Math.round(confidence * 10) / 10);
+      var rated = topics.filter(function (topic) { return topic.confidence != null; });
+      var avg = !topics.length ? "no topics" : !rated.length ? "not quizzed yet" : "avg " + (Math.round(confidence * 10) / 10);
+      var quiz = domainQuizAccuracy(doc, course, domain.id);
+      if (quiz) avg += " · quiz " + Math.round(quiz.pct) + "%";
       return '<section class="aws-domain">' +
         '<button type="button" class="aws-domain-head" data-action="toggle-domain" data-domain="' + esc(domain.id) +
           '" aria-expanded="' + (open ? "true" : "false") + '">' +
@@ -838,7 +1143,7 @@
       '<h2 id="aws-exam-title">' + esc(exam.code || "CLF-C02") + "</h2>" +
       '<p class="aws-when">' + esc(when) + "</p>" +
       '<p><span class="aws-badge' + (exam.booked ? " on" : "") + '">' + (exam.booked ? "Booked" : "Not booked") + "</span></p>" +
-      '<div class="aws-readiness"><div class="aws-meter-row"><span>Readiness</span><strong>' + ready + "%</strong></div>" +
+      '<div class="aws-readiness"><div class="aws-meter-row"><span>Readiness</span><strong data-readiness="' + ready + '">' + ready + "%</strong></div>" +
         '<div class="aws-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + ready + '" aria-label="Readiness">' +
           '<span style="width:' + Math.max(0, Math.min(100, ready)) + '%"></span></div></div>' +
       '<p class="aws-latest' + (latestPct != null && latestPct >= PASS_PERCENT ? " aws-pass" : "") + '">' + esc(latestText) + "</p>" +
@@ -846,13 +1151,255 @@
       "</section>";
   }
 
-  function pageHtml() {
+  function clock(seconds) {
+    var total = Math.max(0, Math.floor(Number(seconds) || 0));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return h + ":" + pad(m) + ":" + pad(s);
+  }
+
+  function rich(value) {
+    return esc(value).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function loadCourse() {
+    if (courseLoadStarted || typeof fetch !== "function") return;
+    courseLoadStarted = true;
+    fetch("data/aws-course.json?v=2").then(function (res) {
+      if (!res.ok) throw new Error("Course failed to load");
+      return res.json();
+    }).then(function (data) {
+      course = data;
+      courseState = "ready";
+      if (viewingAws()) renderMounted();
+    }, function () {
+      courseState = "error";
+      if (viewingAws()) renderMounted();
+    });
+  }
+
+  function ensureCourseProgress() {
+    if (!course || !doc) return;
+    if (!doc.course || typeof doc.course !== "object") doc.course = blankCourse(course.videoId);
+    if (!doc.course.videoId) doc.course.videoId = course.videoId;
+    if (!doc.course.sections) doc.course.sections = {};
+    if (!doc.course.streak) doc.course.streak = { count: 0, lastDate: null };
+  }
+
+  function ensureCourseTopics() {
+    if (!course || !doc || !Array.isArray(course.sections)) return;
+    var added = false;
+    course.sections.forEach(function (section) {
+      if (!section || !section.topicId) return;
+      var exists = (doc.topics || []).some(function (topic) { return topic && topic.id === section.topicId; });
+      if (exists) return;
+      if (DOMAIN_IDS.indexOf(section.domainId) === -1) return;
+      var topic = {
+        id: section.topicId,
+        domainId: section.domainId,
+        title: section.title || "Lesson",
+        confidence: null,
+        lastReviewed: null,
+        notes: section.subtitle || "",
+        links: [{
+          label: "Lesson " + clock(section.start),
+          url: "https://www.youtube.com/watch?v=" + encodeURIComponent(course.videoId || "") + "&t=" + Math.floor(Number(section.start) || 0) + "s",
+        }],
+        courseSectionId: section.id,
+      };
+      stamp(topic);
+      doc.topics.push(topic);
+      added = true;
+    });
+    if (added && mode === "live") scheduleSave();
+  }
+
+  function courseSection(id) {
+    if (!course || !Array.isArray(course.sections)) return null;
+    return course.sections.filter(function (section) { return section.id === id; })[0] || null;
+  }
+
+  function savedSection(id) {
+    return doc && doc.course && doc.course.sections ? doc.course.sections[id] : null;
+  }
+
+  function seekPlayer(seconds) {
+    pendingSeek = seconds;
+    if (player && typeof player.seekTo === "function") {
+      player.seekTo(seconds, true);
+      if (typeof player.playVideo === "function") player.playVideo();
+    }
+  }
+
+  function ensurePlayer() {
+    if (!course || !playerHost || player) return;
+    if (typeof window === "undefined") return;
+    if (window.YT && window.YT.Player) {
+      createPlayer();
+      return;
+    }
+    if (apiHooked) return;
+    apiHooked = true;
+    var previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof previous === "function") previous();
+      createPlayer();
+    };
+    var tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  }
+
+  function createPlayer() {
+    if (player || !playerHost || !window.YT || !window.YT.Player) return;
+    if (!document.getElementById("aws-yt-player")) return;
+    try {
+      player = new window.YT.Player("aws-yt-player", {
+        videoId: course.videoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: function () {
+            if (pendingSeek != null) seekPlayer(pendingSeek);
+          },
+        },
+      });
+    } catch (err) {
+      player = null;
+    }
+  }
+
+  function rememberSection(id) {
+    ensureCourseProgress();
+    if (doc.course.currentSectionId === id) return;
+    doc.course.currentSectionId = id;
+    doc.course.updatedAt = lisbonTimestamp();
+    doc.updatedAt = doc.course.updatedAt;
+    if (mode === "live") scheduleSave();
+  }
+
+  function quizHtml(section) {
+    var saved = savedSection(section.id);
+    var reviewing = !!(saved && saved.total && !ui.retry[section.id]);
+    var picks = ui.picks[section.id] || {};
+    var questions = section.questions || [];
+    var blocks = questions.map(function (question, index) {
+      var choices = (question.choices || []).map(function (choice, choiceIndex) {
+        var pressed = Number(picks[question.id]) === choiceIndex;
+        var mark = "";
+        if (reviewing) {
+          var chosen = Number(saved.answers && saved.answers[question.id]);
+          if (choiceIndex === Number(question.answer)) mark = " is-correct";
+          else if (chosen === choiceIndex) mark = " is-wrong";
+          pressed = chosen === choiceIndex;
+        }
+        return '<button type="button" class="aws-choice' + mark + '" data-action="pick" data-section="' + esc(section.id) +
+          '" data-qid="' + esc(question.id) + '" data-choice="' + choiceIndex + '" aria-pressed="' + (pressed ? "true" : "false") + '"' +
+          (reviewing || readOnly ? " disabled" : "") + "><span>" + esc(String.fromCharCode(65 + choiceIndex)) + ".</span> " + esc(choice) + "</button>";
+      }).join("");
+      var why = reviewing ? '<p class="aws-why">' + esc(question.why || "") + "</p>" : "";
+      return '<fieldset class="aws-q"><legend>' + (index + 1) + ". " + esc(question.prompt) + "</legend>" + choices + why + "</fieldset>";
+    }).join("");
+    var result = "";
+    if (reviewing) {
+      var pct = Math.round((saved.correct / saved.total) * 100);
+      result = '<p class="aws-quiz-result ' + (saved.passed ? "aws-pass" : "aws-miss") + '" role="status">' +
+        (saved.passed ? "Passed" : "Not yet") + " · " + saved.correct + "/" + saved.total + " · " + pct + "%</p>";
+      if (ui.celebrate === section.id && saved.passed) {
+        result += '<p class="aws-celebrate" role="status">Section passed. Nice work.</p>' +
+          '<div class="aws-confetti" aria-hidden="true">' +
+          ["🎉", "✅", "⭐", "☁️", "🚀", "💡"].map(function (emoji, i) {
+            return '<span style="--x:' + (8 + i * 14) + '%">' + emoji + "</span>";
+          }).join("") + "</div>";
+      }
+    }
+    var actions = readOnly
+      ? ""
+      : reviewing
+        ? '<button type="button" class="aws-btn" data-action="retry-section" data-id="' + esc(section.id) + '">Try again</button>'
+        : '<button type="button" class="aws-btn primary aws-grade" data-action="grade-section" data-id="' + esc(section.id) + '">Check answers</button>';
+    return '<div class="aws-quiz" id="aws-quiz">' + blocks + result + '<div class="aws-actions">' + actions + "</div></div>";
+  }
+
+  function lessonHtml(section, state) {
+    var label = state === "done" ? "Done" : state === "current" ? "Current" : state === "next" ? "Next" : "";
+    var open = ui.openSection === section.id;
+    var time = section.startLabel || clock(section.start);
+    var body = "";
+    if (open) {
+      var concepts = (section.concepts || []).map(function (concept) {
+        return '<li><span class="aws-emoji" aria-hidden="true">' + esc(concept.emoji || "•") + "</span><p>" + rich(concept.text || "") + "</p></li>";
+      }).join("");
+      body = '<div class="aws-lesson-body" id="aws-lesson-body">' +
+        '<p class="aws-lesson-lead">' + esc(section.subtitle || "") + "</p>" +
+        '<ul class="aws-concepts">' + concepts + "</ul>" +
+        '<p class="aws-tip"><span aria-hidden="true">💡</span> <strong>Exam tip.</strong> ' + esc(section.examTip || "") + "</p>" +
+        quizHtml(section) + "</div>";
+    }
+    return '<li class="aws-lesson aws-lesson-' + esc(state) + '" id="aws-lesson-' + esc(section.id) + '">' +
+      '<button type="button" class="aws-lesson-open" data-action="open-section" data-id="' + esc(section.id) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="aws-lesson-top"><span class="aws-emoji" aria-hidden="true">' + esc(section.emoji || "") + "</span>" +
+        (label ? '<span class="aws-state aws-state-' + esc(state) + '">' + esc(label) + "</span>" : "") + "</span>" +
+        "<strong>" + esc(section.title || "Lesson") + "</strong>" +
+        '<span class="aws-lesson-sub">' + esc(section.subtitle || "") + "</span></button>" +
+      '<button type="button" class="aws-time" data-action="seek" data-id="' + esc(section.id) + '" data-start="' + esc(String(section.start)) +
+        '" aria-label="Play ' + esc(section.title || "lesson") + " at " + esc(time) + '">' + esc(time) + "</button>" +
+      body + "</li>";
+  }
+
+  function courseTailHtml() {
+    if (!course || !Array.isArray(course.sections)) return "";
+    var states = sectionStates(course.sections, doc.course);
+    var byId = {};
+    states.forEach(function (item) { byId[item.id] = item.state; });
+    return '<ol class="aws-lessons">' + course.sections.map(function (section) {
+      return lessonHtml(section, byId[section.id] || "later");
+    }).join("") + "</ol>";
+  }
+
+  function courseHeadHtml() {
+    if (courseState === "loading") {
+      return '<span class="eyebrow">Course</span><h2 id="aws-course-title">Course</h2><p class="aws-empty">Loading the CLF-C02 course…</p>';
+    }
+    if (courseState === "error" || !course) {
+      return '<span class="eyebrow">Course</span><h2 id="aws-course-title">Course</h2><p class="aws-empty">The course file did not load.</p>';
+    }
+    var states = sectionStates(course.sections, doc.course);
+    var passed = states.filter(function (item) { return item.state === "done"; }).length;
+    var total = (course.sections || []).length;
+    var bar = total ? Math.round((passed / total) * 100) : 0;
+    var hasCurrent = states.some(function (item) { return item.state === "current"; });
+    var continueLabel = hasCurrent ? "Continue where you left off" : "Review from the start";
+    var streak = doc.course && doc.course.streak;
+    var streakText = streak && streak.count ? "🔥 " + streak.count + "-day streak" : "🔥 No streak yet";
+    var playing = ui.playFrom == null ? "" : '<p class="aws-now-playing" data-seek="' + esc(String(ui.playFrom)) + '">Playing from ' + esc(clock(ui.playFrom)) + "</p>";
+    return '<span class="eyebrow">Course</span>' +
+      '<h2 id="aws-course-title">' + esc(course.title || "Course") + "</h2>" +
+      '<p class="aws-lesson-lead">Andrew Brown · freeCodeCamp · one player, chapter by chapter.</p>' +
+      '<div class="aws-course-meta"><span id="aws-streak">' + esc(streakText) + "</span>" +
+        '<span id="aws-course-count">' + passed + " of " + total + " sections passed</span></div>" +
+      '<div class="aws-meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + bar + '" aria-label="Course progress">' +
+        '<span style="width:' + bar + '%"></span></div>' +
+      '<div class="aws-actions"><button type="button" class="aws-btn primary" id="aws-continue" data-action="continue">' + esc(continueLabel) + "</button></div>" +
+      playing;
+  }
+
+  function statusHtml() {
     var banner = mode === "demo" ? '<p class="aws-banner">Demo data</p>' : "";
     var newer = readOnly ? '<p class="aws-banner aws-banner-warn">Newer data format, update the app</p>' : "";
     var error = ui.formError ? '<p class="aws-form-error">' + esc(ui.formError) + "</p>" : "";
-    return '<div class="aws-study">' + banner + newer + error +
-      '<p class="aws-status" id="aws-sync-status" role="status" aria-live="polite">' + esc(statusText) + "</p>" +
-      examHtml() +
+    return banner + newer + error +
+      '<p class="aws-status" id="aws-sync-status" role="status" aria-live="polite">' + esc(statusText) + "</p>";
+  }
+
+  function afterHtml() {
+    return examHtml() +
       '<section class="aws-card" aria-labelledby="aws-domains-title"><span class="eyebrow">CLF-C02</span><h2 id="aws-domains-title">Domains</h2>' +
         domainsHtml() + "</section>" +
       '<section class="aws-card" aria-labelledby="aws-scores-title"><span class="eyebrow">Scores</span><h2 id="aws-scores-title">Practice tests</h2>' +
@@ -860,7 +1407,19 @@
         (readOnly ? "" : '<button type="button" class="aws-btn" data-action="show-score">+ Add score</button>') +
         scoreForm() + "</section>" +
       '<section class="aws-card" aria-labelledby="aws-weak-title"><span class="eyebrow">Review next</span><h2 id="aws-weak-title">Weakest topics</h2>' +
-        weakestHtml() + "</section></div>";
+        weakestHtml() + "</section>";
+  }
+
+  function shellHtml() {
+    return '<div class="aws-study">' +
+      '<div id="aws-before"></div>' +
+      '<section class="aws-card aws-course" id="aws-course-card" aria-labelledby="aws-course-title">' +
+        '<div id="aws-course-head"></div>' +
+        '<div id="aws-yt-host" class="aws-player"><div id="aws-yt-player"></div></div>' +
+        '<div id="aws-course-tail"></div>' +
+      "</section>" +
+      '<div id="aws-after"></div>' +
+    "</div>";
   }
 
   function setChrome() {
@@ -1005,6 +1564,84 @@
     var button = node && node.closest ? node.closest("[data-action]") : null;
     if (!button || !event.currentTarget.contains(button)) return;
     var action = button.getAttribute("data-action");
+    if (action === "continue") {
+      if (!course || !course.sections || !course.sections.length) return;
+      var states = sectionStates(course.sections, doc && doc.course);
+      var current = states.filter(function (item) { return item.state === "current"; })[0];
+      var nextId = current ? current.id : course.sections[0].id;
+      var nextSection = courseSection(nextId) || course.sections[0];
+      ui.openSection = nextSection.id;
+      ui.playFrom = Number(nextSection.start) || 0;
+      ui.scrollTo = "aws-lesson-" + nextSection.id;
+      rememberSection(nextSection.id);
+      seekPlayer(ui.playFrom);
+      render(mounted);
+      return;
+    }
+    if (action === "open-section") {
+      var openId = button.getAttribute("data-id");
+      ui.openSection = ui.openSection === openId ? "" : openId;
+      ui.formError = "";
+      if (ui.openSection) {
+        rememberSection(ui.openSection);
+        ui.scrollTo = "aws-lesson-" + ui.openSection;
+      }
+      render(mounted);
+      return;
+    }
+    if (action === "seek") {
+      var seekId = button.getAttribute("data-id");
+      var startAt = Number(button.getAttribute("data-start"));
+      ui.openSection = seekId;
+      ui.playFrom = Number.isFinite(startAt) ? startAt : 0;
+      ui.scrollTo = "aws-yt-host";
+      rememberSection(seekId);
+      seekPlayer(ui.playFrom);
+      render(mounted);
+      return;
+    }
+    if (action === "pick") {
+      if (readOnly) return;
+      var sectionId = button.getAttribute("data-section");
+      var qid = button.getAttribute("data-qid");
+      var choice = Number(button.getAttribute("data-choice"));
+      if (!ui.picks[sectionId]) ui.picks[sectionId] = {};
+      ui.picks[sectionId][qid] = choice;
+      ui.formError = "";
+      render(mounted);
+      return;
+    }
+    if (action === "retry-section") {
+      var retryId = button.getAttribute("data-id");
+      ui.retry[retryId] = true;
+      ui.picks[retryId] = {};
+      ui.celebrate = "";
+      ui.formError = "";
+      render(mounted);
+      return;
+    }
+    if (action === "grade-section") {
+      var gradeId = button.getAttribute("data-id");
+      var graded = courseSection(gradeId);
+      if (!graded) return;
+      var picks = ui.picks[gradeId] || {};
+      var missing = (graded.questions || []).some(function (question) { return picks[question.id] == null || picks[question.id] === ""; });
+      if (missing) {
+        ui.formError = "Answer every question in this section.";
+        ui.scrollTo = "aws-quiz";
+        render(mounted);
+        return;
+      }
+      var outcome = null;
+      ui.retry[gradeId] = false;
+      mutate(function (current) {
+        outcome = applySectionResult(current, graded, picks, lisbonDate(new Date()), course && course.passPercent);
+      });
+      ui.celebrate = outcome && outcome.passed ? gradeId : "";
+      ui.scrollTo = "aws-quiz";
+      if (outcome) render(mounted);
+      return;
+    }
     if (action === "toggle-domain") {
       var domainId = button.getAttribute("data-domain");
       ui.open[domainId] = !ui.open[domainId];
@@ -1079,16 +1716,41 @@
     if (!rootEl) return;
     mounted = rootEl;
     ensureDoc();
+    loadCourse();
+    if (course) {
+      ensureCourseProgress();
+      ensureCourseTopics();
+    }
     setChrome();
     var keepScroll = !!rootEl.querySelector(".aws-study");
     var top = keepScroll ? rootEl.scrollTop : 0;
-    rootEl.innerHTML = pageHtml();
-    var page = rootEl.querySelector(".aws-study");
-    if (page) {
-      page.addEventListener("click", onClick);
-      page.addEventListener("submit", onSubmit);
+    var host = rootEl.querySelector("#aws-yt-host");
+    if (!host) {
+      player = null;
+      playerHost = null;
+      rootEl.innerHTML = shellHtml();
+      host = rootEl.querySelector("#aws-yt-host");
+      var page = rootEl.querySelector(".aws-study");
+      if (page) {
+        page.addEventListener("click", onClick);
+        page.addEventListener("submit", onSubmit);
+      }
     }
+    playerHost = host;
+    var ready = courseState === "ready" && !!course;
+    host.hidden = !ready;
+    rootEl.querySelector("#aws-before").innerHTML = statusHtml();
+    rootEl.querySelector("#aws-course-head").innerHTML = courseHeadHtml();
+    rootEl.querySelector("#aws-course-tail").innerHTML = ready ? courseTailHtml() : "";
+    rootEl.querySelector("#aws-after").innerHTML = afterHtml();
+    if (ready) ensurePlayer();
     if (keepScroll) rootEl.scrollTop = top;
+    if (ui.scrollTo) {
+      var target = document.getElementById(ui.scrollTo);
+      var scrollId = ui.scrollTo;
+      ui.scrollTo = "";
+      if (target && target.scrollIntoView) target.scrollIntoView({ block: scrollId === "aws-yt-host" ? "center" : "nearest" });
+    }
   }
 
   if (typeof module !== "undefined" && module.exports) {
