@@ -17,7 +17,7 @@
   const XP_STARTED = 10;
   const XP_COMPLETED = 40;
   const XP_PER_LEVEL = 250;
-  const ASSET_VERSION = "dashboard10";
+  const ASSET_VERSION = "dashboard11";
   const BILI_HOVER_RESET_KEY = "wiki-insights-bili-hover-reset-v2";
   const BILI_PROXY =
     "https://wiki-insights-bilibili-proxy.dong-xuyong.workers.dev/video";
@@ -42,6 +42,8 @@
   let ytPlayer = null;
   let ytPlayerVideoId = null;
   let ytSaveTimer = null;
+  let chaptersTimer = null;
+  let chaptersIndexPromise = null;
   let ytHasPlayed = false;
   let biliVideo = null;
   let biliVideoId = null;
@@ -500,6 +502,7 @@
   }
 
   function destroyPlayer() {
+    stopChaptersTimer();
     persistPlayerTime();
     persistBilibiliTime();
     stopProgressTimer();
@@ -2497,6 +2500,113 @@
     );
   }
 
+  // ---- Topic chapters (data/chapters/, see wiki-insights CHAPTERS.md) ----
+  function stopChaptersTimer() {
+    if (chaptersTimer) clearInterval(chaptersTimer);
+    chaptersTimer = null;
+  }
+
+  function loadChaptersIndex() {
+    if (!chaptersIndexPromise) {
+      chaptersIndexPromise = fetch(`${DATA_BASE}chapters/index.json?v=${ASSET_VERSION}`, { cache: "no-cache" })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+    }
+    return chaptersIndexPromise;
+  }
+
+  async function loadChapters(videoId) {
+    const index = await loadChaptersIndex();
+    if (index && typeof index === "object" && !(videoId in index)) return [];
+    try {
+      const res = await fetch(
+        `${DATA_BASE}chapters/${encodeURIComponent(videoId)}.json?v=${ASSET_VERSION}`,
+        { cache: "no-cache" }
+      );
+      if (!res.ok) return [];
+      return window.InsightsChapters.normalize(await res.json());
+    } catch {
+      return [];
+    }
+  }
+
+  function playerCurrentTime(videoId) {
+    try {
+      if (ytPlayer && ytPlayerVideoId === videoId && typeof ytPlayer.getCurrentTime === "function") {
+        return ytPlayer.getCurrentTime();
+      }
+    } catch {
+      /* not ready */
+    }
+    if (biliVideo && biliVideoId === videoId) return biliVideo.currentTime;
+    return null;
+  }
+
+  /** Seek the in-page player; false when there is no usable player (the link then opens the watch URL). */
+  function seekPlayerTo(videoId, seconds) {
+    if (ytPlayer && ytPlayerVideoId === videoId && typeof ytPlayer.seekTo === "function") {
+      try {
+        ytPlayer.seekTo(seconds, true);
+        if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    if (biliVideo && biliVideoId === videoId) {
+      biliVideo.currentTime = seconds;
+      const p = biliVideo.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  function paintCurrentChapter(section, chapters, videoId) {
+    const t = playerCurrentTime(videoId);
+    if (t == null) return;
+    const idx = window.InsightsChapters.currentIndex(chapters, t);
+    section.querySelectorAll(".chapter-row").forEach((row) => {
+      const on = Number(row.dataset.ch) === idx;
+      row.classList.toggle("is-current", on);
+      if (on) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    });
+  }
+
+  async function mountChapters(v) {
+    const section = document.getElementById("chapters-section");
+    if (!section || !window.InsightsChapters) return;
+    const chapters = await loadChapters(v.video_id);
+    if (currentVideo?.slug !== v.slug || !section.isConnected || !chapters.length) return;
+    section.innerHTML = window.InsightsChapters.sectionHtml(chapters, {
+      platform: v.platform,
+      videoId: v.video_id,
+    });
+    section.hidden = false;
+    section.addEventListener("click", (e) => {
+      const more = e.target.closest("[data-chapters-more]");
+      if (more) {
+        section.querySelectorAll(".chapter-item[hidden]").forEach((li) => (li.hidden = false));
+        more.remove();
+        return;
+      }
+      const row = e.target.closest(".chapter-row");
+      if (!row) return;
+      const start = Number(row.dataset.start) || 0;
+      if (seekPlayerTo(v.video_id, start)) {
+        e.preventDefault();
+        section.querySelectorAll(".chapter-row").forEach((r) => r.classList.toggle("is-current", r === row));
+        document.querySelector(".player-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    stopChaptersTimer();
+    chaptersTimer = setInterval(() => {
+      if (!section.isConnected) return stopChaptersTimer();
+      paintCurrentChapter(section, chapters, v.video_id);
+    }, 1000);
+  }
+
   async function mountStorySection(video) {
     const section = document.getElementById("story-section");
     if (!section || !storyStore) return;
@@ -3043,6 +3153,7 @@
         videoUpdatedLabel(v) ? ` · ${esc(videoUpdatedLabel(v))}` : ""
       }</h1>
       <div id="detail-labels" class="detail-labels"></div>
+      <section id="chapters-section" class="chapters-section" aria-labelledby="chapters-title" hidden></section>
       ${keywordChips(v.keywords, 8)}
       ${v.video_id ? infographicBlockHtml(v) : ""}
       <section id="story-section" class="story-section" aria-labelledby="story-title" hidden></section>
@@ -3051,6 +3162,7 @@
     paintDetailLabels();
     if (v.video_id) bindInfographic(v);
     mountStorySection(v);
+    if (v.video_id) mountChapters(v);
     root.querySelectorAll(".kw-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         navigate(
