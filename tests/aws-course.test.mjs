@@ -219,6 +219,14 @@ assert.equal(tied.course.currentSectionId, "local");
 
 const cards = cardsFromCourse(course);
 assert.equal(cards.cards.length, course.sections.reduce((sum, section) => sum + section.questions.length, 0));
+const cardBySlug = Object.fromEntries(cards.cards.map((card) => [card.slug, card]));
+assert.match(cardBySlug["aws-clf-start-start-4"].q, /Up to \$200 in credits/);
+assert.match(cardBySlug["aws-clf-start-start-4"].a, /\$200 in Free Tier credits/);
+assert.match(cardBySlug["aws-clf-bill-bill-4"].a, /Business Support\+/);
+assert.match(cardBySlug["aws-clf-bill-bill-5"].q, /AWS Enterprise Support and AWS Unified Operations/);
+assert.match(cardBySlug["aws-clf-bill-bill-5"].a, /AWS Unified Operations/);
+assert.match(cardBySlug["aws-clf-mlai-mlai-3"].q, /Amazon Comprehend/);
+assert.match(cardBySlug["aws-clf-mlai-mlai-3"].a, /no longer available to new customers/);
 assert.equal(cards.section.id, "aws");
 cards.cards.forEach((card) => {
   assert.ok(card.q && card.a);

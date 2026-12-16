@@ -222,7 +222,7 @@
         },
         {
           "emoji": "🆓",
-          "text": "The **Free Tier** on a new account covers selected usage for the **first 12 months**. It is not a promise that every service is free."
+          "text": "The **Free Tier** for a new account gives new customers up to **$200 in AWS credits** and lasts **up to 6 months**, or until the credits run out, whichever comes first. Some services also have **always-free** usage limits. It is not a promise that every service is free."
         },
         {
           "emoji": "👀",
@@ -268,15 +268,15 @@
           "id": "start-3"
         },
         {
-          "prompt": "The Free Tier described in the lecture applies to:",
+          "prompt": "The Free Tier for a new AWS account, as AWS describes it today:",
           "choices": [
             "Every AWS service, forever",
-            "Selected usage during the first 12 months of a new account",
+            "Up to $200 in credits, for up to 6 months or until the credits run out",
             "Only Enterprise Support",
             "Only data stored in Glacier Deep Archive"
           ],
           "answer": 1,
-          "why": "The lecture describes the 12-month Free Tier on a new account.",
+          "why": "New customers get up to $200 in Free Tier credits, and the free plan ends after 6 months or when the credits are used up. The older 12-month Free Tier no longer applies to new accounts.",
           "id": "start-4"
         },
         {
@@ -356,7 +356,7 @@
             "Business, People, Governance, Platform, Security, Operations",
             "On-Demand, Spot, Reserved, Dedicated, Savings Plans, Free Tier",
             "Logs, metrics, alarms, dashboards, trails, buckets",
-            "Basic, Developer, Business, Enterprise, Unified, Partner"
+            "Basic, Business Support+, Enterprise, Unified Operations, Partner, Free Tier"
           ],
           "answer": 0,
           "why": "Those six areas are the ones Andrew Brown names.",
@@ -2209,11 +2209,11 @@
         },
         {
           "emoji": "💬",
-          "text": "**Comprehend** finds meaning in text such as support tickets and social posts. **Forecast** projects a time series, such as demand."
+          "text": "**Comprehend** finds meaning in text such as support tickets and social posts. The lecture also names **Forecast** for time-series forecasts such as demand, but Amazon Forecast is **no longer available to new customers** and is not on the current exam guide's in-scope list."
         },
         {
           "emoji": "👁️",
-          "text": "The **Lookout** family in the lecture inspects equipment, metrics, or images for anomalies."
+          "text": "Anomaly detection on AWS can be done with services such as **CloudWatch**, **OpenSearch**, and **Glue Data Quality**. The lecture's **Lookout** family (equipment, metrics, images) has largely been retired."
         },
         {
           "emoji": "🧪",
@@ -2251,15 +2251,15 @@
           "id": "mlai-2"
         },
         {
-          "prompt": "You want a forecast from historical numbers, not a custom model you train yourself. Which service does the lecture point to?",
+          "prompt": "Which in-scope machine learning service finds meaning, such as sentiment, in text like support tickets and social posts?",
           "choices": [
-            "Amazon Forecast",
+            "Amazon Comprehend",
             "Amazon WorkSpaces",
             "AWS Artifact",
             "Dedicated Hosts"
           ],
           "answer": 0,
-          "why": "Forecast is the time-series service he describes.",
+          "why": "Comprehend analyzes text to find meaning such as sentiment. It is on the current CLF-C02 in-scope list; Amazon Forecast, named in the lecture for forecasting, is no longer available to new customers.",
           "id": "mlai-3"
         },
         {
@@ -2502,14 +2502,14 @@
         },
         {
           "emoji": "🛟",
-          "text": "The lecture's support plans are **Basic** (free), **Developer**, **Business**, and **Enterprise**. Basic and Developer include **7 Trusted Advisor checks**. Business and above include **all** of the checks."
+          "text": "The current AWS Support plans are **Basic** (free), **AWS Business Support+**, **AWS Enterprise Support**, and **AWS Unified Operations**. The lecture's older list was Basic, Developer, Business, and Enterprise; Developer and Business Support are being discontinued on **1 January 2027**. **Basic** includes a core set of **Trusted Advisor** checks. **Business Support+** and the plans above it include **all** Trusted Advisor checks."
         },
         {
           "emoji": "👤",
-          "text": "Only **Enterprise** includes a **Technical Account Manager**. The lecture says the exam asks which tier is more expensive and which feature you get, not the percentage formula."
+          "text": "A **Technical Account Manager (TAM)** is included with **AWS Enterprise Support** and **AWS Unified Operations**. The lecture says the exam asks which tier is more expensive and which feature you get, not the percentage formula."
         }
       ],
-      "examTip": "Answer support questions by capability: 7 Trusted Advisor checks versus all checks, and a Technical Account Manager only on Enterprise. The official guide also names Business Support+ and Unified Operations, so match the feature, not a memorized price.",
+      "examTip": "Answer support questions by capability: Basic gets core Trusted Advisor checks, and Business Support+ and above get the full set. A Technical Account Manager comes with Enterprise Support and Unified Operations. The official guide names Basic Support, Business Support+, Enterprise Support, and Unified Operations, so match the feature, not a memorized price.",
       "questions": [
         {
           "prompt": "Which tool estimates a future AWS bill and, in this lecture, does not need an account?",
@@ -2548,27 +2548,27 @@
           "id": "bill-3"
         },
         {
-          "prompt": "In the lecture, who gets every Trusted Advisor check?",
+          "prompt": "Which AWS Support plans include the full set of Trusted Advisor checks?",
           "choices": [
-            "Basic and Developer",
-            "Business and above",
+            "Basic Support only",
+            "Business Support+, Enterprise Support, and Unified Operations",
             "Only the Free Tier",
             "Only IAM users"
           ],
           "answer": 1,
-          "why": "He says Basic and Developer get seven checks, and Business gets all of them.",
+          "why": "Basic Support includes core Trusted Advisor checks. The full set is included with AWS Business Support+, AWS Enterprise Support, and AWS Unified Operations.",
           "id": "bill-4"
         },
         {
-          "prompt": "A Technical Account Manager is included with which lecture plan?",
+          "prompt": "A designated Technical Account Manager is included with which AWS Support plans?",
           "choices": [
-            "Basic",
-            "Developer",
-            "Business",
-            "Enterprise"
+            "Basic Support",
+            "AWS Business Support+",
+            "AWS Enterprise Support and AWS Unified Operations",
+            "Basic Support and AWS Business Support+"
           ],
-          "answer": 3,
-          "why": "The course reserves the TAM for Enterprise.",
+          "answer": 2,
+          "why": "A designated Technical Account Manager comes with AWS Enterprise Support and with AWS Unified Operations.",
           "id": "bill-5"
         }
       ]

@@ -1762,7 +1762,7 @@
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     }),
-    fetch("data/aws-course.json?v=1").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("data/aws-course.json?v=2").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ])
     .then(([data, coursePack]) => {
       DATA = data;

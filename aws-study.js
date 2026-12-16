@@ -1167,7 +1167,7 @@
   function loadCourse() {
     if (courseLoadStarted || typeof fetch !== "function") return;
     courseLoadStarted = true;
-    fetch("data/aws-course.json?v=1").then(function (res) {
+    fetch("data/aws-course.json?v=2").then(function (res) {
       if (!res.ok) throw new Error("Course failed to load");
       return res.json();
     }).then(function (data) {
