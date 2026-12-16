@@ -17,6 +17,7 @@ const {
   cardsFromCourse,
   confidenceFromScore,
   merge,
+  lisbonTimestamp,
 } = core;
 
 const course = JSON.parse(fs.readFileSync(new URL("../data/aws-course.json", import.meta.url), "utf8"));
@@ -127,6 +128,15 @@ assert.equal(doc.topics.find((topic) => topic.id === intro.topicId).lastReviewed
 assert.equal(doc.course.streak.count, 1);
 assert.equal(doc.course.streak.lastDate, "2026-12-16");
 assert.equal(doc.course.sections.intro.passed, true);
+assert.match(doc.course.updatedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+assert.equal(doc.course.updatedAt.includes("Z"), false);
+assert.equal(doc.course.sections.intro.updatedAt, doc.course.updatedAt);
+assert.equal(doc.updatedAt, doc.course.updatedAt);
+assert.equal(doc.topics.find((topic) => topic.id === intro.topicId).updatedAt, doc.course.updatedAt);
+assert.ok(Math.abs(Date.parse(doc.course.updatedAt) - Date.now()) < 5000);
+
+assert.equal(lisbonTimestamp(new Date("2026-01-15T12:00:00Z")), "2026-01-15T12:00:00+00:00");
+assert.equal(lisbonTimestamp(new Date("2026-07-15T12:00:00Z")), "2026-07-15T13:00:00+01:00");
 
 const states = sectionStates(course.sections, doc.course);
 assert.equal(states[0].state, "done");
@@ -175,6 +185,37 @@ assert.equal(merged.course.sections.intro.passed, true);
 assert.equal(merged.course.sections.store.passed, true);
 assert.equal(merged.course.sections.store.note, "keep");
 assert.equal(merged.course.extra, true);
+
+const offsetLocal = normalize(null);
+offsetLocal.course = {
+  videoId: "7HKot-brXFE",
+  currentSectionId: "offset",
+  streak: { count: 1, lastDate: "2026-07-15" },
+  sections: {
+    price: { correct: 1, total: 5, passed: false, answers: {}, updatedAt: "2026-07-15T12:30:00+01:00", note: "offset" },
+  },
+  updatedAt: "2026-07-15T12:30:00+01:00",
+};
+const zRemote = normalize(null);
+zRemote.course = {
+  videoId: "7HKot-brXFE",
+  currentSectionId: "utc",
+  streak: { count: 2, lastDate: "2026-07-15" },
+  sections: {
+    price: { correct: 5, total: 5, passed: true, answers: {}, updatedAt: "2026-07-15T12:00:00.000Z", note: "utc" },
+  },
+  updatedAt: "2026-07-15T12:00:00.000Z",
+};
+const byInstant = merge(offsetLocal, zRemote);
+assert.equal(byInstant.course.currentSectionId, "utc");
+assert.equal(byInstant.course.streak.count, 2);
+assert.equal(byInstant.course.sections.price.note, "utc");
+assert.equal(byInstant.course.sections.price.correct, 5);
+const tied = merge(
+  { course: { updatedAt: "2026-07-15T13:00:00+01:00", currentSectionId: "local", sections: {} } },
+  { course: { updatedAt: "2026-07-15T12:00:00Z", currentSectionId: "remote", sections: {} } }
+);
+assert.equal(tied.course.currentSectionId, "local");
 
 const cards = cardsFromCourse(course);
 assert.equal(cards.cards.length, course.sections.reduce((sum, section) => sum + section.questions.length, 0));

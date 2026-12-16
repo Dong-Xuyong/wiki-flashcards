@@ -32,7 +32,7 @@ Keep `app`, `schemaVersion`, and `owner`. Keep the four domain ids. Change a `we
 - `time`: `HH:MM` in Europe/Lisbon, or `null`.
 - `booked`: `true` only once Dong confirms the booking.
 - `passScore`: `700`.
-- `updatedAt`: set it when you change the exam.
+- `updatedAt`: set it when you change the exam. Use the timestamp form below.
 
 ## Topics
 
@@ -78,18 +78,20 @@ The AWS tab stores the guided CLF-C02 course in the same `aws-study.json` file. 
       "total": 5,
       "passed": true,
       "answers": { "intro-1": 0 },
-      "updatedAt": "2026-12-16T12:00:00.000Z"
+      "updatedAt": "2026-12-16T12:00:00+00:00"
     }
   },
-  "updatedAt": "2026-12-16T12:00:00.000Z"
+  "updatedAt": "2026-12-16T12:00:00+00:00"
 }
 ```
+
+Every `updatedAt` (the file, the exam, a topic, a practice test, `course`, and each course section) is the current Europe/Lisbon civil time with an explicit numeric offset from `Intl`, such as `2026-12-16T12:00:00+00:00` in winter and `2026-07-15T13:00:00+01:00` in summer. Never write a trailing `Z`. `lastReviewed` and `streak.lastDate` stay `YYYY-MM-DD` in Europe/Lisbon. Merge compares timestamps with `Date.parse`, so an old `Z` value and a new offset value order by instant, not by string.
 
 - `videoId`: the YouTube id, or `null`.
 - `currentSectionId`: the section to resume, or `null`.
 - `streak.count`: integer. `streak.lastDate`: `YYYY-MM-DD` in Europe/Lisbon, or `null`. A submitted section quiz counts for that day. The count rises by one when `lastDate` was yesterday, and resets to 1 when the last day is older.
 - `sections`: map of course section id to the latest attempt. `answers` maps question id to the chosen option index. `passed` is true when `correct / total` is at least 80%.
-- Merge `course` like this: the side with the newer `course.updatedAt` supplies `streak`, `currentSectionId`, and `videoId`. Union `sections` by id, and the newer section `updatedAt` wins. Do not drop a section that exists on only one side.
+- Merge `course` like this: the side with the newer `course.updatedAt` (parsed with `Date.parse`) supplies `streak`, `currentSectionId`, and `videoId`. Union `sections` by id, and the newer section `updatedAt` wins the same way. Do not drop a section that exists on only one side. Equal instants keep the local side.
 
 Lesson text (sections, deep dives, questions) is not stored here. It lives in `data/aws-course.json` in the wiki-flashcards repo.
 

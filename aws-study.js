@@ -326,6 +326,44 @@
     }
   }
 
+  function offsetFromZoneName(name) {
+    var match = String(name || "").match(/([+-])(\d{1,2})(?::(\d{2}))?/);
+    if (!match) return null;
+    var hours = match[2].padStart(2, "0");
+    var minutes = (match[3] || "00").padStart(2, "0");
+    return match[1] + hours + ":" + minutes;
+  }
+
+  function offsetFromWallClock(date, parts) {
+    var hour = parts.hour === "24" ? 0 : Number(parts.hour);
+    var wall = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), hour, Number(parts.minute), Number(parts.second));
+    var minutes = Math.round((wall - date.getTime()) / 60000);
+    var sign = minutes < 0 ? "-" : "+";
+    var abs = Math.abs(minutes);
+    return sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+  }
+
+  function lisbonTimestamp(now) {
+    var date = now instanceof Date ? now : new Date();
+    var parts = {};
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Lisbon",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "longOffset",
+    }).formatToParts(date).forEach(function (part) {
+      if (part.type !== "literal") parts[part.type] = part.value;
+    });
+    var hour = parts.hour === "24" ? "00" : parts.hour;
+    var offset = offsetFromZoneName(parts.timeZoneName) || offsetFromWallClock(date, parts);
+    return parts.year + "-" + parts.month + "-" + parts.day + "T" + hour + ":" + parts.minute + ":" + parts.second + offset;
+  }
+
   function daysLeft(date, today) {
     if (!isDate(date)) return null;
     var base = isDate(today) ? today : lisbonDate(new Date());
@@ -443,7 +481,7 @@
     if (!Number.isFinite(bar)) bar = 80;
     var pct = scored.total ? (scored.correct / scored.total) * 100 : 0;
     var passed = scored.total > 0 && pct >= bar;
-    var now = new Date().toISOString();
+    var now = lisbonTimestamp();
     var day = isDate(today) ? today : lisbonDate(new Date());
     if (!current.course || typeof current.course !== "object") current.course = blankCourse(null);
     if (!current.course.sections || typeof current.course.sections !== "object") current.course.sections = {};
@@ -583,6 +621,7 @@
     domainQuizAccuracy: domainQuizAccuracy,
     cardsFromCourse: cardsFromCourse,
     mergeCourse: mergeCourse,
+    lisbonTimestamp: lisbonTimestamp,
   };
 
   function saveWithRetry(sync, getDoc, onRemote) {
@@ -853,7 +892,7 @@
   }
 
   function stamp(record) {
-    var now = new Date().toISOString();
+    var now = lisbonTimestamp();
     if (record) record.updatedAt = now;
     doc.updatedAt = now;
     return now;
@@ -1240,7 +1279,7 @@
     ensureCourseProgress();
     if (doc.course.currentSectionId === id) return;
     doc.course.currentSectionId = id;
-    doc.course.updatedAt = new Date().toISOString();
+    doc.course.updatedAt = lisbonTimestamp();
     doc.updatedAt = doc.course.updatedAt;
     if (mode === "live") scheduleSave();
   }
