@@ -1744,12 +1744,27 @@
   if (!window.GhSync) setSyncStatus("GitHub sync failed to load.");
   else setSyncStatus(hasToken() ? "Syncing…" : "Not synced");
 
-  fetch("data/concepts.json")
-    .then((r) => {
+  function attachAwsCourse(pack) {
+    if (!pack || !window.AwsStudy || !AwsStudy.core || typeof AwsStudy.core.cardsFromCourse !== "function") return;
+    const built = AwsStudy.core.cardsFromCourse(pack);
+    if (!built.cards.length || !built.section) return;
+    if (!DATA.sections.some((s) => s.id === built.section.id)) DATA.sections.push(built.section);
+    DATA.videos[built.video.slug] = built.video;
+    for (const card of built.cards) {
+      if (!card || !card.slug || bySlug[card.slug]) continue;
+      DATA.concepts.push(card);
+      bySlug[card.slug] = card;
+    }
+  }
+
+  Promise.all([
+    fetch("data/concepts.json").then((r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
-    })
-    .then((data) => {
+    }),
+    fetch("data/aws-course.json?v=1").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ])
+    .then(([data, coursePack]) => {
       DATA = data;
       DATA.videos = DATA.videos || {};
       for (const c of data.concepts) {
@@ -1760,6 +1775,7 @@
         if (!textField(c.a) && qa.a) c.a = qa.a;
         bySlug[c.slug] = c;
       }
+      attachAwsCourse(coursePack);
       session = hydrateSession(store.session);
       sessionPaused = !!session;
       window.WikiAnalytics?.bootstrapGamification?.({ dueCount: stats(null).due });

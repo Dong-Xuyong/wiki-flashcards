@@ -1,0 +1,2767 @@
+{
+  "videoId": "7HKot-brXFE",
+  "title": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+  "url": "https://www.youtube.com/watch?v=7HKot-brXFE",
+  "channel": "freeCodeCamp.org",
+  "instructor": "Andrew Brown",
+  "exam": "CLF-C02",
+  "passPercent": 80,
+  "chaptersFrom": "youtube-description",
+  "sections": [
+    {
+      "id": "intro",
+      "topicId": "tp_awsin1",
+      "title": "Introduction",
+      "subtitle": "What the Cloud Practitioner exam is, and how it is scored",
+      "start": 67,
+      "startLabel": "0:01:07",
+      "domainId": "d1",
+      "emoji": "🎓",
+      "concepts": [
+        {
+          "emoji": "🎯",
+          "text": "CLF-C02 is the entry-level AWS certification. It teaches cloud fundamentals and a close look at the core services: **compute**, **storage**, **networking**, and **databases**."
+        },
+        {
+          "emoji": "📝",
+          "text": "The exam has **65 questions**. **50 are scored** and **15 are unscored**. Unscored questions are not marked, and they try out new items."
+        },
+        {
+          "emoji": "⏱️",
+          "text": "You have **90 minutes** to answer. Seat time is longer, about **120 minutes**, because check-in and the agreement sit around the exam itself."
+        },
+        {
+          "emoji": "✅",
+          "text": "The result is a scaled score from **100 to 1,000**. The minimum passing score is **700**. There is **no penalty for a wrong answer**."
+        },
+        {
+          "emoji": "📈",
+          "text": "Andrew Brown's rule of thumb: aim for about **85% on practice exams** so you still have room on the real one. Chasing a perfect score is not the goal."
+        }
+      ],
+      "examTip": "If a question looks unfamiliar, answer it anyway. It may be one of the 15 unscored items, and a blank answer is simply wrong.",
+      "questions": [
+        {
+          "prompt": "How many questions on CLF-C02 affect your score?",
+          "choices": [
+            "15",
+            "50",
+            "65",
+            "100"
+          ],
+          "answer": 1,
+          "why": "65 questions are asked, and 50 of them are scored.",
+          "id": "intro-1"
+        },
+        {
+          "prompt": "What is the minimum passing scaled score?",
+          "choices": [
+            "500",
+            "600",
+            "700",
+            "850"
+          ],
+          "answer": 2,
+          "why": "The official exam guide sets the passing score at 700.",
+          "id": "intro-2"
+        },
+        {
+          "prompt": "What happens if you leave a question blank?",
+          "choices": [
+            "It is scored as incorrect",
+            "It is dropped from the total",
+            "It counts as half credit",
+            "It is always one of the unscored items"
+          ],
+          "answer": 0,
+          "why": "Unanswered questions are scored as incorrect. There is no penalty beyond that for guessing.",
+          "id": "intro-3"
+        },
+        {
+          "prompt": "Which statement about the 15 unscored questions is true?",
+          "choices": [
+            "They are labeled unscored on the screen",
+            "They are not identified during the exam",
+            "They must all be correct to pass",
+            "They are only multiple response"
+          ],
+          "answer": 1,
+          "why": "AWS does not tell you which questions are unscored.",
+          "id": "intro-4"
+        },
+        {
+          "prompt": "A strong practice target from this course is about:",
+          "choices": [
+            "50% on practice exams",
+            "70% on practice exams",
+            "85% on practice exams",
+            "100% on practice exams"
+          ],
+          "answer": 2,
+          "why": "The lecture suggests about 85% on practice so the real exam still has a buffer.",
+          "id": "intro-5"
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "topicId": "tp_awscc1",
+      "title": "Cloud Concepts",
+      "subtitle": "What cloud computing is, and the ways it is delivered",
+      "start": 530,
+      "startLabel": "0:08:50",
+      "domainId": "d1",
+      "emoji": "☁️",
+      "concepts": [
+        {
+          "emoji": "🌐",
+          "text": "**Cloud computing** is on-demand IT over the internet. You use pooled resources instead of buying every server yourself."
+        },
+        {
+          "emoji": "🏢",
+          "text": "A **public cloud** is shared infrastructure from a provider such as AWS. A **private cloud** is dedicated to one organization. **Hybrid** keeps some workloads on-premises and some in the cloud."
+        },
+        {
+          "emoji": "🧱",
+          "text": "**IaaS** gives you infrastructure such as virtual machines. **PaaS** gives you a platform to run an app. **SaaS** gives you the finished software."
+        },
+        {
+          "emoji": "💸",
+          "text": "Many on-premises costs are **capital expense** (buying hardware up front). Cloud bills are mostly **operating expense**: you pay for what you use."
+        },
+        {
+          "emoji": "🤝",
+          "text": "Thousands of customers share the same AWS platform. That **economy of scale** is why the provider can offer resources at a lower unit cost."
+        }
+      ],
+      "examTip": "Match the service model to who manages the stack. On EC2 you still patch the operating system. On a managed platform, AWS takes more of that work.",
+      "questions": [
+        {
+          "prompt": "Which deployment model keeps some systems in your data center and some on AWS?",
+          "choices": [
+            "Public cloud only",
+            "Private cloud only",
+            "Hybrid cloud",
+            "A single Availability Zone"
+          ],
+          "answer": 2,
+          "why": "Hybrid means both on-premises and cloud.",
+          "id": "cloud-1"
+        },
+        {
+          "prompt": "A team wants virtual machines, storage, and a network, and will manage the operating system. Which model is that?",
+          "choices": [
+            "IaaS",
+            "SaaS",
+            "A desktop-only license",
+            "Email hosting only"
+          ],
+          "answer": 0,
+          "why": "Infrastructure as a service is the raw building blocks, such as EC2.",
+          "id": "cloud-2"
+        },
+        {
+          "prompt": "Which description fits SaaS?",
+          "choices": [
+            "You patch the hypervisor",
+            "You use a finished application over the internet",
+            "You must buy the physical server",
+            "You can only run it in one subnet"
+          ],
+          "answer": 1,
+          "why": "SaaS is the application itself, delivered as a service.",
+          "id": "cloud-3"
+        },
+        {
+          "prompt": "Moving from buying servers up front to paying the cloud bill each month is a shift from:",
+          "choices": [
+            "Operating expense to capital expense",
+            "Capital expense toward operating expense",
+            "Spot to Dedicated Hosts only",
+            "One Region to a single edge location"
+          ],
+          "answer": 1,
+          "why": "Hardware purchases are capital expense. Pay-as-you-go cloud usage is operating expense.",
+          "id": "cloud-4"
+        },
+        {
+          "prompt": "Economy of scale on AWS mainly means:",
+          "choices": [
+            "Each customer buys their own data center",
+            "Many customers share the platform, which lowers unit cost",
+            "Prices are identical in every support plan",
+            "Only one company may use a Region"
+          ],
+          "answer": 1,
+          "why": "The lecture ties lower unit cost to thousands of customers sharing the resources.",
+          "id": "cloud-5"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "topicId": "tp_awsgs1",
+      "title": "Getting Started",
+      "subtitle": "Protect the root user before you build anything",
+      "start": 2663,
+      "startLabel": "0:44:23",
+      "domainId": "d2",
+      "emoji": "🔐",
+      "concepts": [
+        {
+          "emoji": "👑",
+          "text": "The **root user** is the email that opened the account. It has the highest access. Do not use it for daily work."
+        },
+        {
+          "emoji": "📱",
+          "text": "**MFA** is a second check beyond the password. The lecture walks through waiting for the next code in the authenticator app, then entering both codes."
+        },
+        {
+          "emoji": "🎫",
+          "text": "Create an **IAM** user or role for everyday tasks, and give it only the access that job needs."
+        },
+        {
+          "emoji": "🆓",
+          "text": "The **Free Tier** on a new account covers selected usage for the **first 12 months**. It is not a promise that every service is free."
+        },
+        {
+          "emoji": "👀",
+          "text": "Turn on a **budget alert** early. The lecture warns that some budget reports and actions can still create a charge."
+        }
+      ],
+      "examTip": "The exam asks what only the root user should do, and how you protect it. Daily administration belongs on a separate identity with MFA.",
+      "questions": [
+        {
+          "prompt": "What should you use for everyday work in an AWS account?",
+          "choices": [
+            "The root user",
+            "An IAM user or role with only the needed permissions",
+            "A shared root password",
+            "The AWS Support root alias"
+          ],
+          "answer": 1,
+          "why": "Root is for rare account tasks. Day-to-day work uses a separate identity.",
+          "id": "start-1"
+        },
+        {
+          "prompt": "Why does the lecture have you enter two authenticator codes when turning on MFA?",
+          "choices": [
+            "To pick a Region and an Availability Zone",
+            "To confirm the current code and the next code from the app",
+            "To set a budget and a Free Tier limit",
+            "To create two root users"
+          ],
+          "answer": 1,
+          "why": "MFA setup asks for consecutive codes so a stale code is not accepted by itself.",
+          "id": "start-2"
+        },
+        {
+          "prompt": "Which statement about the root user is correct?",
+          "choices": [
+            "It is the safest identity for daily logins",
+            "It has the highest level of access to the account",
+            "It cannot enable MFA",
+            "It is limited to the Free Tier"
+          ],
+          "answer": 1,
+          "why": "The lecture calls root the highest level of access, not a daily login.",
+          "id": "start-3"
+        },
+        {
+          "prompt": "The Free Tier described in the lecture applies to:",
+          "choices": [
+            "Every AWS service, forever",
+            "Selected usage during the first 12 months of a new account",
+            "Only Enterprise Support",
+            "Only data stored in Glacier Deep Archive"
+          ],
+          "answer": 1,
+          "why": "The lecture describes the 12-month Free Tier on a new account.",
+          "id": "start-4"
+        },
+        {
+          "prompt": "A good first security step on a new account is:",
+          "choices": [
+            "Disable MFA on root to save time",
+            "Enable MFA and stop using root for daily tasks",
+            "Publish the root password to the team",
+            "Put the root access keys in the application code"
+          ],
+          "answer": 1,
+          "why": "Protect root with MFA and use a different identity for ordinary work.",
+          "id": "start-5"
+        }
+      ]
+    },
+    {
+      "id": "digit",
+      "topicId": "tp_awsdt1",
+      "title": "Digital Transformation",
+      "subtitle": "Why organizations leave the old platform",
+      "start": 4448,
+      "startLabel": "1:14:08",
+      "domainId": "d1",
+      "emoji": "🔥",
+      "concepts": [
+        {
+          "emoji": "🔥",
+          "text": "The lecture's **burning platform** picture means the old way is no longer safe to stand on. A common jump is from on-premises systems to the cloud."
+        },
+        {
+          "emoji": "🧭",
+          "text": "The **AWS Cloud Adoption Framework (CAF)** is a high-level white paper for planning a migration. It is not a step-by-step build guide."
+        },
+        {
+          "emoji": "👥",
+          "text": "CAF groups guidance into six focus areas: **Business**, **People**, **Governance**, **Platform**, **Security**, and **Operations**."
+        },
+        {
+          "emoji": "🤝",
+          "text": "The lecture points to the **AWS Partner Network** and **AWS Professional Services** when an organization wants help using that framework."
+        },
+        {
+          "emoji": "📈",
+          "text": "The exam guide connects cloud adoption with outcomes such as **less business risk**, **better operational efficiency**, and room to grow revenue."
+        }
+      ],
+      "examTip": "CAF is a planning lens with six focus areas. It does not replace a Well-Architected review or a detailed migration runbook.",
+      "questions": [
+        {
+          "prompt": "In this lecture, a burning platform means:",
+          "choices": [
+            "A literal fire in an Availability Zone",
+            "The old way of working is no longer a safe place to stay",
+            "A cheaper S3 storage class",
+            "An Enterprise Support case"
+          ],
+          "answer": 1,
+          "why": "The picture is about having to change, such as leaving on-premises systems.",
+          "id": "digit-1"
+        },
+        {
+          "prompt": "What is the AWS Cloud Adoption Framework for?",
+          "choices": [
+            "Patching EC2 instances every night",
+            "Planning a migration from on-premises to AWS at a high level",
+            "Blocking one IP address on a subnet",
+            "Replacing IAM"
+          ],
+          "answer": 1,
+          "why": "The lecture calls CAF a high-level migration planning white paper.",
+          "id": "digit-2"
+        },
+        {
+          "prompt": "Which set matches the six CAF focus areas from the lecture?",
+          "choices": [
+            "Business, People, Governance, Platform, Security, Operations",
+            "On-Demand, Spot, Reserved, Dedicated, Savings Plans, Free Tier",
+            "Logs, metrics, alarms, dashboards, trails, buckets",
+            "Basic, Developer, Business, Enterprise, Unified, Partner"
+          ],
+          "answer": 0,
+          "why": "Those six areas are the ones Andrew Brown names.",
+          "id": "digit-3"
+        },
+        {
+          "prompt": "CAF is best described as:",
+          "choices": [
+            "A granular click-by-click migration manual",
+            "A holistic planning guide, not a detailed build script",
+            "A replacement for CloudTrail",
+            "A pricing model for EC2"
+          ],
+          "answer": 1,
+          "why": "The lecture says it stays high level and does not spell out every migration step.",
+          "id": "digit-4"
+        },
+        {
+          "prompt": "Who does the lecture mention as specialists that help organizations apply CAF?",
+          "choices": [
+            "Only the account root user",
+            "AWS Partner Network and Professional Services",
+            "Amazon GuardDuty",
+            "S3 Glacier Deep Archive"
+          ],
+          "answer": 1,
+          "why": "He points to partners and AWS Professional Services for migration help.",
+          "id": "digit-5"
+        }
+      ]
+    },
+    {
+      "id": "benef",
+      "topicId": "tp_awsbn1",
+      "title": "The Benefits of Cloud",
+      "subtitle": "AWS's benefit list, and Brown's seven advantages",
+      "start": 5001,
+      "startLabel": "1:23:21",
+      "domainId": "d1",
+      "emoji": "✨",
+      "concepts": [
+        {
+          "emoji": "📋",
+          "text": "AWS reworked the old **six advantages of cloud** into a longer list: agility, pay-as-you-go, economy of scale, global reach, security, reliability, high availability, scalability, and elasticity."
+        },
+        {
+          "emoji": "7️⃣",
+          "text": "Brown's **seven advantages** line up with that list: **cost effective**, **global**, **secure**, **reliable**, **scalable**, **elastic**, and **current**."
+        },
+        {
+          "emoji": "💳",
+          "text": "**Cost effective** means you pay for what you consume, with no large hardware purchase up front."
+        },
+        {
+          "emoji": "🌍",
+          "text": "**Global** means you launch in the Region you choose. **Current** means AWS replaces and patches the underlying hardware and managed software."
+        },
+        {
+          "emoji": "📈",
+          "text": "**Scalable** means you can change capacity as demand changes. **Elastic** means that change can happen automatically when traffic spikes or drops."
+        }
+      ],
+      "examTip": "Elasticity is the automatic version of scaling. High availability is a benefit of the design, not a storage class.",
+      "questions": [
+        {
+          "prompt": "Which pair matches this lecture's wording?",
+          "choices": [
+            "Scalable changes capacity; elastic can do that automatically",
+            "Elastic means a one-year contract; scalable means Spot",
+            "Scalable is only for S3; elastic is only for IAM",
+            "They are two names for Dedicated Hosts"
+          ],
+          "answer": 0,
+          "why": "The lecture separates changing capacity from automating that change.",
+          "id": "benef-1"
+        },
+        {
+          "prompt": "Cost effective, in Brown's seven advantages, means:",
+          "choices": [
+            "You pay for hardware before you use it",
+            "You pay for what you consume, without a large up-front hardware cost",
+            "Every support plan is free",
+            "Data transfer between Regions is always free"
+          ],
+          "answer": 1,
+          "why": "That is the lecture's definition of the first advantage.",
+          "id": "benef-2"
+        },
+        {
+          "prompt": "The advantage **current** means:",
+          "choices": [
+            "AWS keeps the underlying hardware and managed software up to date",
+            "You must patch the building's power and cooling",
+            "Only the newest Region accepts accounts",
+            "CloudTrail stores logs for one hour"
+          ],
+          "answer": 0,
+          "why": "The provider replaces and maintains the platform underneath your workload.",
+          "id": "benef-3"
+        },
+        {
+          "prompt": "Global reach in this course means you can:",
+          "choices": [
+            "Use only one Availability Zone worldwide",
+            "Choose a Region and launch there",
+            "Skip identity checks outside the US",
+            "Store root credentials in every bucket"
+          ],
+          "answer": 1,
+          "why": "You pick a Region instead of building a data center in that country yourself.",
+          "id": "benef-4"
+        },
+        {
+          "prompt": "High availability is best described as:",
+          "choices": [
+            "A discount for Spot Instances",
+            "Designing so a failure does not take the whole workload down",
+            "A Free Tier time limit",
+            "A support-plan response clock"
+          ],
+          "answer": 1,
+          "why": "The exam guide treats high availability, elasticity, and agility as core cloud benefits.",
+          "id": "benef-5"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "topicId": "tp_awsgl1",
+      "title": "AWS Global Infrastructure",
+      "subtitle": "Regions, Availability Zones, and edge locations",
+      "start": 5214,
+      "startLabel": "1:26:54",
+      "domainId": "d3",
+      "emoji": "🌍",
+      "concepts": [
+        {
+          "emoji": "🗺️",
+          "text": "A **Region** is a separate geographic area. The lecture says each Region is designed to be isolated from the others."
+        },
+        {
+          "emoji": "🏗️",
+          "text": "An **Availability Zone** is an isolated failure zone inside a Region. Zones in the same Region are linked with low-latency connections."
+        },
+        {
+          "emoji": "🧷",
+          "text": "For EC2 you choose a **subnet**, and that subnet sits in one Availability Zone. You are not picking the zone as a loose label."
+        },
+        {
+          "emoji": "🚪",
+          "text": "**Edge locations** are on-ramps and off-ramps for the AWS network. **CloudFront** uses them to cache content closer to people."
+        },
+        {
+          "emoji": "📡",
+          "text": "The lecture also names **Local Zones** and **Wavelength** when you need compute closer to a city or a 5G network. Do not memorize a live Region count. It changes."
+        }
+      ],
+      "examTip": "High availability for a virtual machine means more than one Availability Zone. A second Region is for distance, data residency, or disaster recovery.",
+      "questions": [
+        {
+          "prompt": "Which statement matches the lecture?",
+          "choices": [
+            "Availability Zones in a Region share one failure domain on purpose",
+            "Each Availability Zone is designed as an independent failure zone",
+            "A subnet spans every Region",
+            "Edge locations replace Identity and Access Management"
+          ],
+          "answer": 1,
+          "why": "Zones are isolated from each other and connected with low-latency links.",
+          "id": "infra-1"
+        },
+        {
+          "prompt": "When you launch an EC2 instance, what do you choose that places it in an Availability Zone?",
+          "choices": [
+            "A subnet",
+            "A support plan",
+            "An S3 storage class",
+            "A CloudTrail digest"
+          ],
+          "answer": 0,
+          "why": "The lecture says you choose a subnet, and the subnet is tied to an Availability Zone.",
+          "id": "infra-2"
+        },
+        {
+          "prompt": "Why keep a workload in more than one Availability Zone?",
+          "choices": [
+            "To get the root user's email address",
+            "So one zone's failure does not take down the whole application",
+            "Because MFA requires two zones",
+            "To avoid the Free Tier"
+          ],
+          "answer": 1,
+          "why": "Multiple zones are how you get high availability inside a Region.",
+          "id": "infra-3"
+        },
+        {
+          "prompt": "Edge locations are mainly used to:",
+          "choices": [
+            "Replace your VPC",
+            "Move data on and off the AWS network, including CloudFront caching",
+            "Store IAM policies",
+            "Bill all accounts on one invoice"
+          ],
+          "answer": 1,
+          "why": "The lecture calls them on-ramps and off-ramps, and CloudFront is the common example.",
+          "id": "infra-4"
+        },
+        {
+          "prompt": "A company must keep a copy of an app in another country for disaster recovery. What do they add?",
+          "choices": [
+            "Another subnet in the same Availability Zone only",
+            "A second Region",
+            "A second root user",
+            "A Glacier lifecycle of one minute"
+          ],
+          "answer": 1,
+          "why": "Regions are isolated. A second Region gives you geographic distance.",
+          "id": "infra-5"
+        }
+      ]
+    },
+    {
+      "id": "arch",
+      "topicId": "tp_awsar1",
+      "title": "Cloud Architecture",
+      "subtitle": "Disaster-recovery patterns, from backup to active-active",
+      "start": 7930,
+      "startLabel": "2:12:10",
+      "domainId": "d1",
+      "emoji": "🏗️",
+      "concepts": [
+        {
+          "emoji": "💾",
+          "text": "**Backup and restore** copies data, then rebuilds after the event. The lecture puts recovery in **hours**. It is the least expensive and fits lower-priority systems."
+        },
+        {
+          "emoji": "🕯️",
+          "text": "**Pilot light** replicates data to another Region and keeps a small core running. The lecture's comparison is about **10 minutes**, then you scale up."
+        },
+        {
+          "emoji": "🌡️",
+          "text": "**Warm standby** is a scaled-down copy of the whole stack. You scale it up during an incident. The lecture puts that in **minutes**."
+        },
+        {
+          "emoji": "🟢",
+          "text": "**Multi-site active-active** runs a full copy in another Region at the same time. The lecture calls that **real time**."
+        },
+        {
+          "emoji": "⚖️",
+          "text": "Faster recovery **costs more**, because more of the second site is already running. You trade **recovery time** against cost."
+        }
+      ],
+      "examTip": "Order the four patterns by how much is already running: backup and restore, pilot light, warm standby, then active-active.",
+      "questions": [
+        {
+          "prompt": "Which pattern restores onto new infrastructure only after the disaster, and is the most cost-effective of the four?",
+          "choices": [
+            "Multi-site active-active",
+            "Warm standby",
+            "Backup and restore",
+            "Pilot light with the full stack already scaled"
+          ],
+          "answer": 2,
+          "why": "The lecture describes backup and restore as low priority and cost-effective, with recovery in hours.",
+          "id": "arch-1"
+        },
+        {
+          "prompt": "Pilot light, as this lecture describes it, means:",
+          "choices": [
+            "Data is replicated and only a minimal core keeps running",
+            "Nothing is copied until the disaster starts",
+            "Two full Regions serve traffic all day",
+            "You delete the primary Region"
+          ],
+          "answer": 0,
+          "why": "Core services stay on so replication continues, then you scale after the event.",
+          "id": "arch-2"
+        },
+        {
+          "prompt": "Warm standby differs from pilot light because:",
+          "choices": [
+            "Warm standby has no second Region",
+            "Warm standby is a scaled-down but complete copy you can scale up",
+            "Warm standby cannot recover",
+            "Warm standby is only an S3 lifecycle rule"
+          ],
+          "answer": 1,
+          "why": "The lecture says warm standby has the pieces of the app, just not at full size.",
+          "id": "arch-3"
+        },
+        {
+          "prompt": "Which pattern serves from a full second copy at the same time?",
+          "choices": [
+            "Backup and restore",
+            "Pilot light",
+            "A single subnet",
+            "Multi-site active-active"
+          ],
+          "answer": 3,
+          "why": "Active-active keeps a scaled-up copy running in another Region.",
+          "id": "arch-4"
+        },
+        {
+          "prompt": "Moving from backup and restore toward active-active generally:",
+          "choices": [
+            "Lowers the recovery time and raises the cost of the idle capacity",
+            "Removes the need for a Region",
+            "Turns off CloudTrail",
+            "Makes MFA optional"
+          ],
+          "answer": 0,
+          "why": "The lecture walks the patterns from hours, to about 10 minutes, to minutes, to real time.",
+          "id": "arch-5"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "topicId": "tp_awsmg1",
+      "title": "Management and Development Tools",
+      "subtitle": "Console, CLI, CloudShell, and automation",
+      "start": 9332,
+      "startLabel": "2:35:32",
+      "domainId": "d3",
+      "emoji": "🛠️",
+      "concepts": [
+        {
+          "emoji": "🖱️",
+          "text": "The **AWS Management Console** is the website you click. The **CLI** and **SDKs** call the same services from a terminal or from code."
+        },
+        {
+          "emoji": "💻",
+          "text": "**CloudShell** is a browser terminal. The lecture notes it already has the CLI, plus tools such as Python, Node.js, and Git."
+        },
+        {
+          "emoji": "🔁",
+          "text": "**Systems Manager** automation can run a document on a schedule. The lecture's example launches an instance, installs software, and builds an image."
+        },
+        {
+          "emoji": "📜",
+          "text": "**Repeatable** setup belongs in automation. A **one-off** experiment can stay in the console."
+        },
+        {
+          "emoji": "🔑",
+          "text": "**Access keys** sign CLI and SDK calls. Keep them out of source code, and prefer a **role** when the code runs on AWS."
+        }
+      ],
+      "examTip": "The exam guide asks you to choose among console, CLI, SDK, and infrastructure as code. Use code when the same setup must be repeated.",
+      "questions": [
+        {
+          "prompt": "Which access method is a website of screens and buttons?",
+          "choices": [
+            "CLI",
+            "SDK",
+            "Management Console",
+            "CloudTrail"
+          ],
+          "answer": 2,
+          "why": "The console is the browser UI. CLI and SDK are programmatic.",
+          "id": "tools-1"
+        },
+        {
+          "prompt": "What does the lecture say CloudShell already includes?",
+          "choices": [
+            "A dedicated physical server in your office",
+            "The AWS CLI and common dev tools in the browser",
+            "Enterprise Support",
+            "An S3 Glacier vault"
+          ],
+          "answer": 1,
+          "why": "CloudShell is the in-browser shell with the CLI preinstalled.",
+          "id": "tools-2"
+        },
+        {
+          "prompt": "A nightly build that launches a server, installs packages, and creates an image fits which service from this lecture?",
+          "choices": [
+            "Systems Manager automation",
+            "AWS Budgets",
+            "Amazon Pinpoint",
+            "Route 53 only"
+          ],
+          "answer": 0,
+          "why": "The lecture uses Systems Manager automation documents for that kind of repeated server setup.",
+          "id": "tools-3"
+        },
+        {
+          "prompt": "You will create the same test environment every week. What does the exam guide favor?",
+          "choices": [
+            "Clicking the console from memory each time",
+            "A repeatable method such as the CLI, an SDK, or infrastructure as code",
+            "Emailing the root password",
+            "A new AWS account each week"
+          ],
+          "answer": 1,
+          "why": "Repeatable work should not depend on a one-time click path.",
+          "id": "tools-4"
+        },
+        {
+          "prompt": "Where should a long-lived access key live?",
+          "choices": [
+            "In a public code repository",
+            "Outside the source code, with a role used when the workload runs on AWS",
+            "In the name of an S3 bucket",
+            "Inside a CloudFront error page"
+          ],
+          "answer": 1,
+          "why": "Keys are credentials. The exam guide expects you to protect them, not embed them.",
+          "id": "tools-5"
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "topicId": "tp_awssh1",
+      "title": "Shared Responsibility Model",
+      "subtitle": "Security of the cloud versus security in the cloud",
+      "start": 14492,
+      "startLabel": "4:01:32",
+      "domainId": "d2",
+      "emoji": "🤝",
+      "concepts": [
+        {
+          "emoji": "🏗️",
+          "text": "**Security of the cloud** is AWS. That includes the physical buildings, hardware, and the operation of the global infrastructure."
+        },
+        {
+          "emoji": "🧑‍💻",
+          "text": "**Security in the cloud** is yours. Data and anything you can configure, including who can access it, stays with you."
+        },
+        {
+          "emoji": "🖥️",
+          "text": "On **EC2**, you still patch the guest operating system and your application. AWS patches the hypervisor and the physical host."
+        },
+        {
+          "emoji": "λ",
+          "text": "On **Lambda**, you bring the code and its permissions. AWS runs the fleet underneath that function."
+        },
+        {
+          "emoji": "🔀",
+          "text": "The split **moves with the service**. A **managed database** takes more of the stack than a virtual machine you administer yourself."
+        }
+      ],
+      "examTip": "If you can configure it, you own it. If it is the physical facility or the managed platform under the service, AWS owns it.",
+      "questions": [
+        {
+          "prompt": "Who is responsible for physical security of an AWS data center?",
+          "choices": [
+            "The customer",
+            "AWS",
+            "The IAM user who created the bucket",
+            "AWS Support only on the Enterprise plan"
+          ],
+          "answer": 1,
+          "why": "Physical infrastructure is security of the cloud.",
+          "id": "share-1"
+        },
+        {
+          "prompt": "Who is responsible for an S3 bucket policy that leaves data public?",
+          "choices": [
+            "AWS, because S3 is a managed service",
+            "The customer who set the configuration",
+            "Amazon GuardDuty automatically, with no setup",
+            "The Free Tier"
+          ],
+          "answer": 1,
+          "why": "Data configuration is security in the cloud.",
+          "id": "share-2"
+        },
+        {
+          "prompt": "On Amazon EC2, who patches the guest operating system?",
+          "choices": [
+            "The customer",
+            "AWS, as part of the hypervisor",
+            "AWS Shield Standard",
+            "The Region, automatically, for every AMI"
+          ],
+          "answer": 0,
+          "why": "The guest OS is on the customer's side of EC2. AWS patches the host underneath.",
+          "id": "share-3"
+        },
+        {
+          "prompt": "Which task shifts toward AWS when you move from EC2 to Lambda?",
+          "choices": [
+            "Choosing your application's business logic",
+            "Running and patching the servers that execute the code",
+            "Deciding which IAM permissions the function needs",
+            "Classifying your own data"
+          ],
+          "answer": 1,
+          "why": "Lambda takes the fleet. You still own the code and its permissions.",
+          "id": "share-4"
+        },
+        {
+          "prompt": "The lecture's short test for the customer's duties is:",
+          "choices": [
+            "If it is physical hardware, it is yours",
+            "If it is data or something you configure, it is yours",
+            "If it has a console, AWS configures it for you",
+            "If it is in two Regions, neither side owns it"
+          ],
+          "answer": 1,
+          "why": "Security in the cloud is data and configuration.",
+          "id": "share-5"
+        }
+      ]
+    },
+    {
+      "id": "compu",
+      "topicId": "tp_awscp1",
+      "title": "Compute",
+      "subtitle": "Virtual machines, functions, and the load in front of them",
+      "start": 15629,
+      "startLabel": "4:20:29",
+      "domainId": "d3",
+      "emoji": "💻",
+      "concepts": [
+        {
+          "emoji": "📦",
+          "text": "**EC2** is the virtual-machine service. You pick an instance with the CPU, memory, and network your job needs."
+        },
+        {
+          "emoji": "λ",
+          "text": "**Lambda** runs your code without you managing a server. You upload the function. AWS handles the fleet."
+        },
+        {
+          "emoji": "🐳",
+          "text": "**Fargate** is the serverless way to run containers. You do not manage the container hosts yourself."
+        },
+        {
+          "emoji": "⚖️",
+          "text": "A **load balancer** spreads traffic across targets. The lecture also notes you can attach a certificate and a web application firewall there."
+        },
+        {
+          "emoji": "📈",
+          "text": "The exam guide treats **Auto Scaling** as the feature that adds and removes capacity for elasticity. The course's initialism list calls a group an **ASG**."
+        }
+      ],
+      "examTip": "EC2 is a server you manage. Lambda is code you upload. Fargate is containers without managing the host cluster.",
+      "questions": [
+        {
+          "prompt": "Which service is a virtual machine you configure?",
+          "choices": [
+            "Amazon EC2",
+            "AWS Lambda",
+            "Amazon SNS",
+            "AWS Budgets"
+          ],
+          "answer": 0,
+          "why": "EC2 is the VM. Lambda is a function. SNS is messaging.",
+          "id": "compu-1"
+        },
+        {
+          "prompt": "With AWS Lambda, what do you provide?",
+          "choices": [
+            "The physical host and the hypervisor patches",
+            "Your code and its permissions",
+            "A Dedicated Host contract",
+            "A CloudFront edge cache"
+          ],
+          "answer": 1,
+          "why": "The lecture says you upload code and AWS runs the rest of the fleet.",
+          "id": "compu-2"
+        },
+        {
+          "prompt": "Which option runs containers without you managing the container servers?",
+          "choices": [
+            "An EBS volume",
+            "AWS Fargate",
+            "AWS Artifact",
+            "A VPC route table by itself"
+          ],
+          "answer": 1,
+          "why": "The lecture describes Fargate as serverless containers.",
+          "id": "compu-3"
+        },
+        {
+          "prompt": "Why put a load balancer in front of several EC2 instances?",
+          "choices": [
+            "To spread requests and give traffic one entry point",
+            "To replace IAM",
+            "To store objects as key-value pairs",
+            "To calculate the Free Tier"
+          ],
+          "answer": 0,
+          "why": "A load balancer distributes traffic. The lecture also uses it as a place for a certificate or a WAF.",
+          "id": "compu-4"
+        },
+        {
+          "prompt": "Auto Scaling is the feature you use when you want:",
+          "choices": [
+            "A fixed single server that never changes size",
+            "Capacity that grows and shrinks with demand",
+            "A one-time root password reset",
+            "Archival storage measured in hours"
+          ],
+          "answer": 1,
+          "why": "The exam guide links Auto Scaling to elasticity.",
+          "id": "compu-5"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "topicId": "tp_awsst1",
+      "title": "Storage",
+      "subtitle": "Block, file, and object storage",
+      "start": 18736,
+      "startLabel": "5:12:16",
+      "domainId": "d3",
+      "emoji": "🗄️",
+      "concepts": [
+        {
+          "emoji": "💽",
+          "text": "**Block storage** on AWS is **EBS**, a virtual disk attached to one instance, with one writer at a time."
+        },
+        {
+          "emoji": "📁",
+          "text": "**File storage** on AWS is **EFS**. Many instances can read and write the same shared files."
+        },
+        {
+          "emoji": "🪣",
+          "text": "**Object storage** is **S3**. An object is the bytes, metadata, and a key, kept in a bucket. Bucket names are globally unique."
+        },
+        {
+          "emoji": "🧊",
+          "text": "**S3 Glacier** is for long-term archives. The lecture says retrieval can take minutes to hours. **Glacier Deep Archive** is the lowest-cost class he names."
+        },
+        {
+          "emoji": "♻️",
+          "text": "A **lifecycle rule** can move or expire objects as they age. The lecture builds a rule that keeps current and recent versions, then lets older ones go."
+        }
+      ],
+      "examTip": "EBS is one instance's disk. EFS is a shared file system. S3 is objects in a bucket, not a drive you mount as the only writer.",
+      "questions": [
+        {
+          "prompt": "Which service is a virtual hard drive for one EC2 instance?",
+          "choices": [
+            "Amazon EBS",
+            "Amazon S3",
+            "Amazon EFS",
+            "AWS CloudTrail"
+          ],
+          "answer": 0,
+          "why": "EBS is block storage attached like a disk.",
+          "id": "store-1"
+        },
+        {
+          "prompt": "Several EC2 instances must read and write the same files. Which storage fits?",
+          "choices": [
+            "One EBS volume attached to all of them as the only writer",
+            "Amazon EFS",
+            "A single Glacier Deep Archive object",
+            "IAM"
+          ],
+          "answer": 1,
+          "why": "EFS is the shared file system in this lecture.",
+          "id": "store-2"
+        },
+        {
+          "prompt": "An S3 object is made of:",
+          "choices": [
+            "Only a running operating system",
+            "The data, metadata, and a key",
+            "A subnet and a route table",
+            "A support case"
+          ],
+          "answer": 1,
+          "why": "The lecture describes object storage as data, metadata, and a unique id or key.",
+          "id": "store-3"
+        },
+        {
+          "prompt": "Which class does the lecture call the lowest-cost place for data you rarely retrieve?",
+          "choices": [
+            "S3 Standard for frequent access",
+            "S3 Glacier Deep Archive",
+            "EBS gp3 on a running instance",
+            "A Dedicated Host"
+          ],
+          "answer": 1,
+          "why": "He names Glacier Deep Archive as the lowest-cost storage class.",
+          "id": "store-4"
+        },
+        {
+          "prompt": "A lifecycle rule on a bucket is used to:",
+          "choices": [
+            "Change who the root user is",
+            "Move or expire objects as they get older",
+            "Turn a Region into an edge location",
+            "Enable MFA on a laptop"
+          ],
+          "answer": 1,
+          "why": "The lecture creates a lifecycle rule so objects do not all stay in the frequent-access class forever.",
+          "id": "store-5"
+        }
+      ]
+    },
+    {
+      "id": "datab",
+      "topicId": "tp_awsdb1",
+      "title": "Databases",
+      "subtitle": "Relational, key-value, and the tools that move data",
+      "start": 21167,
+      "startLabel": "5:52:47",
+      "domainId": "d3",
+      "emoji": "🗃️",
+      "concepts": [
+        {
+          "emoji": "📊",
+          "text": "**Relational** databases store tables and are queried with SQL. **Amazon RDS** is the managed service for engines such as MySQL, PostgreSQL, and SQL Server."
+        },
+        {
+          "emoji": "⚡",
+          "text": "**Aurora** is a managed database the lecture treats as its own service, and it is powered by RDS."
+        },
+        {
+          "emoji": "🔑",
+          "text": "A **key-value** database, the lecture's picture of **DynamoDB**, is built to be simple and fast. It does not give you the relationships of a SQL schema."
+        },
+        {
+          "emoji": "🚚",
+          "text": "**AWS Database Migration Service (DMS)** moves data. The **Schema Conversion Tool** helps when the source and target schemas differ, including relational to NoSQL."
+        },
+        {
+          "emoji": "🏢",
+          "text": "Running the database on **EC2** means you patch the engine. **RDS** and **Aurora** take that operational work."
+        }
+      ],
+      "examTip": "RDS and Aurora are relational. DynamoDB is the key-value NoSQL choice. Use DMS plus the Schema Conversion Tool when the engines do not match.",
+      "questions": [
+        {
+          "prompt": "Which service is the managed relational database in this lecture?",
+          "choices": [
+            "Amazon RDS",
+            "Amazon SQS",
+            "Amazon EBS",
+            "AWS Budgets"
+          ],
+          "answer": 0,
+          "why": "RDS runs engines such as MySQL, PostgreSQL, and SQL Server.",
+          "id": "datab-1"
+        },
+        {
+          "prompt": "How does the lecture place Aurora?",
+          "choices": [
+            "As block storage",
+            "As a managed database powered by RDS",
+            "As a DDoS service",
+            "As a support plan"
+          ],
+          "answer": 1,
+          "why": "He calls Aurora fully managed and powered by RDS.",
+          "id": "datab-2"
+        },
+        {
+          "prompt": "A workload needs fast lookups by a key and does not need SQL joins. Which description fits DynamoDB?",
+          "choices": [
+            "A key-value NoSQL database",
+            "A virtual private network",
+            "A file system for Windows",
+            "An archive storage class"
+          ],
+          "answer": 0,
+          "why": "The lecture describes key-value stores as simple and fast, without relational features.",
+          "id": "datab-3"
+        },
+        {
+          "prompt": "You must move a MySQL schema onto a different engine and the tables will not map cleanly. Which tool helps convert the schema?",
+          "choices": [
+            "AWS Schema Conversion Tool",
+            "Amazon CloudFront",
+            "AWS Shield Standard",
+            "The root user"
+          ],
+          "answer": 0,
+          "why": "The lecture introduces the Schema Conversion Tool for source-to-target schema mapping.",
+          "id": "datab-4"
+        },
+        {
+          "prompt": "Who patches the database engine when you use Amazon RDS?",
+          "choices": [
+            "You, the same way you patch an EC2 guest you fully administer",
+            "AWS, because RDS is a managed database",
+            "Amazon GuardDuty",
+            "Only Enterprise Support, as a paid add-on"
+          ],
+          "answer": 1,
+          "why": "Managed databases take the engine operations. EC2-hosted databases leave that with you.",
+          "id": "datab-5"
+        }
+      ]
+    },
+    {
+      "id": "netwk",
+      "topicId": "tp_awsnw1",
+      "title": "Networking",
+      "subtitle": "VPC, subnets, security groups, and network ACLs",
+      "start": 23311,
+      "startLabel": "6:28:31",
+      "domainId": "d3",
+      "emoji": "🔌",
+      "concepts": [
+        {
+          "emoji": "🏠",
+          "text": "A **VPC** is your private network on AWS. You choose an address range, then divide it into **subnets**."
+        },
+        {
+          "emoji": "🧱",
+          "text": "A **security group** is a firewall on the instance. It supports allow rules and implicitly denies the rest. It is a poor way to block one bad IP, because you would have to allow every other address."
+        },
+        {
+          "emoji": "🚧",
+          "text": "A **network ACL** is a firewall on the subnet. It has allow and deny rules, so it can block one known bad address."
+        },
+        {
+          "emoji": "🌐",
+          "text": "**Route 53** is DNS. The early architecture sketch uses it for the application's domain name."
+        },
+        {
+          "emoji": "🔗",
+          "text": "**Direct Connect** is a private link from your network into AWS, instead of only using the public internet."
+        }
+      ],
+      "examTip": "Remember the lecture's example: block one abusive IP with a network ACL. A security group is allow-only, on the instance.",
+      "questions": [
+        {
+          "prompt": "A security group is a firewall at which level?",
+          "choices": [
+            "The instance",
+            "The whole Region",
+            "The S3 bucket namespace",
+            "The support plan"
+          ],
+          "answer": 0,
+          "why": "The lecture places security groups on the instance and network ACLs on the subnet.",
+          "id": "netwk-1"
+        },
+        {
+          "prompt": "You need to deny one known abusive IP address. Which control does the lecture tell you to use?",
+          "choices": [
+            "A security group allow list of every other address",
+            "A network ACL, because it can deny",
+            "An EBS snapshot",
+            "AWS Budgets"
+          ],
+          "answer": 1,
+          "why": "Network ACLs have allow and deny. Security groups are allow rules plus an implicit deny.",
+          "id": "netwk-2"
+        },
+        {
+          "prompt": "What is a VPC?",
+          "choices": [
+            "Your private network in AWS",
+            "A key-value database",
+            "A scaled score",
+            "A Free Tier clock"
+          ],
+          "answer": 0,
+          "why": "The lecture expands VPC as virtual private cloud, your isolated network.",
+          "id": "netwk-3"
+        },
+        {
+          "prompt": "Route 53 is used in the lecture's web sketch as:",
+          "choices": [
+            "The DNS name in front of the application",
+            "The guest operating system",
+            "The MFA device",
+            "The archive storage class"
+          ],
+          "answer": 0,
+          "why": "The architecture example puts Route 53 on the domain in front of the load balancer.",
+          "id": "netwk-4"
+        },
+        {
+          "prompt": "Direct Connect is best described as:",
+          "choices": [
+            "A private network connection into AWS",
+            "A public S3 website",
+            "A Lambda memory setting",
+            "A Trusted Advisor check"
+          ],
+          "answer": 0,
+          "why": "Direct Connect is the dedicated connectivity option, as opposed to only using the internet.",
+          "id": "netwk-5"
+        }
+      ]
+    },
+    {
+      "id": "ec2",
+      "topicId": "tp_awsec1",
+      "title": "EC2",
+      "subtitle": "The virtual machine at the center of the labs",
+      "start": 24619,
+      "startLabel": "6:50:19",
+      "domainId": "d3",
+      "emoji": "🖥️",
+      "concepts": [
+        {
+          "emoji": "🖼️",
+          "text": "An **AMI** is the image you launch. It holds the operating system and the starting software for the instance."
+        },
+        {
+          "emoji": "🎛️",
+          "text": "An **instance type** picks the hardware mix: CPU, memory, storage, and network. The exam guide expects you to tell compute-optimized from storage-optimized and the other families."
+        },
+        {
+          "emoji": "🔐",
+          "text": "A **security group** on the instance is how you open a port, such as SSH, to the addresses that should reach it."
+        },
+        {
+          "emoji": "🔑",
+          "text": "For a Linux or Windows login, you keep the **key pair**. The lecture's Windows lab decrypts the administrator password with that key."
+        },
+        {
+          "emoji": "🛑",
+          "text": "**Stop** pauses an instance. **Terminate** deletes it. An attached EBS volume can be set to survive or to be deleted with it."
+        }
+      ],
+      "examTip": "Name the family for the job: compute-optimized for CPU-heavy work, storage-optimized for high disk throughput, memory-optimized for large in-memory data.",
+      "questions": [
+        {
+          "prompt": "What is an AMI?",
+          "choices": [
+            "The image used to launch an EC2 instance",
+            "A bill for many accounts",
+            "A DDoS protection tier",
+            "A DNS record"
+          ],
+          "answer": 0,
+          "why": "The lecture launches instances from an Amazon Machine Image.",
+          "id": "ec2-1"
+        },
+        {
+          "prompt": "A job is heavy on CPU and light on disk. Which instance family fits the exam guide's example?",
+          "choices": [
+            "Storage optimized",
+            "Compute optimized",
+            "Archive optimized",
+            "Support optimized"
+          ],
+          "answer": 1,
+          "why": "The exam guide uses compute optimized and storage optimized as the kind of choice you should recognize.",
+          "id": "ec2-2"
+        },
+        {
+          "prompt": "How does this course open SSH to an instance?",
+          "choices": [
+            "With an allow rule on the instance security group",
+            "With a Glacier retrieval",
+            "With a CAF focus area",
+            "With a second root user"
+          ],
+          "answer": 0,
+          "why": "Security groups are the instance firewall, and the lecture's example is allowing a port such as SSH.",
+          "id": "ec2-3"
+        },
+        {
+          "prompt": "In the Windows lab, the key pair is used to:",
+          "choices": [
+            "Decrypt the administrator password",
+            "Choose the Region",
+            "Create a budget",
+            "Enable Shield Advanced billing"
+          ],
+          "answer": 0,
+          "why": "The lecture decrypts the Windows password with the key pair.",
+          "id": "ec2-4"
+        },
+        {
+          "prompt": "Terminating an EC2 instance means:",
+          "choices": [
+            "The instance is deleted",
+            "The instance is only paused for the Free Tier",
+            "Its IAM role becomes the root user",
+            "Its logs are guaranteed to stay in memory"
+          ],
+          "answer": 0,
+          "why": "Terminate deletes the instance. Stop is the pause you can start again.",
+          "id": "ec2-5"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "topicId": "tp_awspr1",
+      "title": "EC2 Pricing Models",
+      "subtitle": "On-Demand, Spot, Reserved, Dedicated, and Savings Plans",
+      "start": 27721,
+      "startLabel": "7:42:01",
+      "domainId": "d4",
+      "emoji": "💳",
+      "concepts": [
+        {
+          "emoji": "⏱️",
+          "text": "**On-Demand** is pay-as-you-go, by the hour or down to the second. It fits short, spiky, unpredictable work that cannot be interrupted, and it needs the least commitment."
+        },
+        {
+          "emoji": "💸",
+          "text": "**Spot** uses spare capacity. The lecture says savings can be **up to 90%**, the largest of these models, but AWS can stop the instance. Use it for interruptible jobs."
+        },
+        {
+          "emoji": "📅",
+          "text": "**Reserved Instances** are a one-year or three-year commit for steady usage. The lecture says savings can be **up to 75%**, and unused reservations can be resold."
+        },
+        {
+          "emoji": "🏦",
+          "text": "**Dedicated Hosts** are physical servers for you alone. The lecture treats them as a placement you can combine with a pricing model, not as a sixth discount."
+        },
+        {
+          "emoji": "📏",
+          "text": "**Savings Plans** are the fifth option in the lecture: a **usage commitment** for a lower rate, rather than reserving one specific instance."
+        }
+      ],
+      "examTip": "Largest discount and can be interrupted: Spot. Steady and committed: Reserved or Savings Plans. No commit and must keep running: On-Demand.",
+      "questions": [
+        {
+          "prompt": "A new application has unpredictable traffic and must not be interrupted. Which model does the lecture recommend first?",
+          "choices": [
+            "Spot",
+            "On-Demand",
+            "A three-year reservation you cannot resell",
+            "Dedicated Host only"
+          ],
+          "answer": 1,
+          "why": "On-Demand is the low-commitment choice for short or spiky work that cannot stop.",
+          "id": "price-1"
+        },
+        {
+          "prompt": "Which model does the lecture say can save up to 90% and can be stopped by AWS?",
+          "choices": [
+            "On-Demand",
+            "Spot",
+            "Basic Support",
+            "S3 Standard"
+          ],
+          "answer": 1,
+          "why": "Spot is spare capacity. The lecture calls 90% the greatest savings, with interruptions.",
+          "id": "price-2"
+        },
+        {
+          "prompt": "Reserved Instances in this lecture are:",
+          "choices": [
+            "A one-year or three-year commitment for steady usage, with savings up to 75%",
+            "Spare capacity that can vanish",
+            "Free for the first 12 months of every instance",
+            "A firewall rule"
+          ],
+          "answer": 0,
+          "why": "He states the term and the up-to-75% figure, and says unused reservations can be sold.",
+          "id": "price-3"
+        },
+        {
+          "prompt": "A compliance rule says the physical server cannot be shared with another customer. What do you use?",
+          "choices": [
+            "Spot only",
+            "A Dedicated Host",
+            "A network ACL",
+            "The Free Tier"
+          ],
+          "answer": 1,
+          "why": "Dedicated Hosts are isolated physical servers.",
+          "id": "price-4"
+        },
+        {
+          "prompt": "Savings Plans differ from a classic Reserved Instance because you commit to:",
+          "choices": [
+            "A usage commitment, rather than one specific instance reservation",
+            "A specific bad IP address",
+            "The root email address",
+            "A single CloudWatch alarm"
+          ],
+          "answer": 0,
+          "why": "The lecture lists Savings Plans as the fifth EC2 pricing option, alongside On-Demand, Spot, Reserved, and Dedicated.",
+          "id": "price-5"
+        }
+      ]
+    },
+    {
+      "id": "ident",
+      "topicId": "tp_awsid1",
+      "title": "Identity",
+      "subtitle": "Zero trust, defense in depth, and the CIA triad",
+      "start": 28860,
+      "startLabel": "8:01:00",
+      "domainId": "d2",
+      "emoji": "🪪",
+      "concepts": [
+        {
+          "emoji": "🚫",
+          "text": "**Zero trust** means you verify every request. Identity, not the office network, is the perimeter. **MFA** is part of that check."
+        },
+        {
+          "emoji": "🧅",
+          "text": "**Defense in depth** stacks controls: data, application, compute, network, edge, identity, and the physical building."
+        },
+        {
+          "emoji": "🔺",
+          "text": "The **CIA triad** is confidentiality, integrity, and availability. You balance them. You do not maximize one and ignore the others."
+        },
+        {
+          "emoji": "📜",
+          "text": "**IAM** is identity and access management: users, groups, roles, and policies. A **role** is what an AWS service assumes, instead of a password baked into the server."
+        },
+        {
+          "emoji": "🔍",
+          "text": "The lecture's detection path is **CloudTrail** logs into **GuardDuty**, then **Detective** when you need to investigate. AWS does not hand you that stack already wired."
+        }
+      ],
+      "examTip": "Least privilege means the policy allows only what the task needs. Protect the root user, and put MFA on human access.",
+      "questions": [
+        {
+          "prompt": "Zero trust, as this lecture frames it, puts the perimeter on:",
+          "choices": [
+            "The office firewall alone",
+            "Identity, checked on every request",
+            "A single security group with all ports open",
+            "The Free Tier"
+          ],
+          "answer": 1,
+          "why": "Identity is the perimeter once people and devices are no longer inside one building.",
+          "id": "ident-1"
+        },
+        {
+          "prompt": "Defense in depth means:",
+          "choices": [
+            "One strong password and nothing else",
+            "Several layers of control, from the data out to the physical site",
+            "Turning off CloudTrail to reduce noise",
+            "Using only Spot Instances"
+          ],
+          "answer": 1,
+          "why": "The lecture stacks layers rather than trusting a single wall.",
+          "id": "ident-2"
+        },
+        {
+          "prompt": "The CIA triad is:",
+          "choices": [
+            "Confidentiality, integrity, and availability",
+            "Console, CLI, and SDK",
+            "Compute, storage, and networking only as a billing group",
+            "Cost, invoices, and alerts"
+          ],
+          "answer": 0,
+          "why": "Those three are the lecture's foundation for security trade-offs.",
+          "id": "ident-3"
+        },
+        {
+          "prompt": "An EC2 application should call other AWS APIs with:",
+          "choices": [
+            "The root access keys on the instance",
+            "An IAM role the instance assumes",
+            "A public S3 bucket policy",
+            "A Shared Responsibility waiver"
+          ],
+          "answer": 1,
+          "why": "A role avoids long-lived keys on the machine. The exam guide stresses protecting credentials.",
+          "id": "ident-4"
+        },
+        {
+          "prompt": "Which pair does the lecture use to notice suspicious API activity?",
+          "choices": [
+            "CloudTrail logs feeding GuardDuty",
+            "EBS feeding EFS",
+            "Budgets feeding Route 53",
+            "Spot feeding Savings Plans"
+          ],
+          "answer": 0,
+          "why": "He describes GuardDuty as the detector on CloudTrail, with Detective for the follow-up.",
+          "id": "ident-5"
+        }
+      ]
+    },
+    {
+      "id": "integ",
+      "topicId": "tp_awsap1",
+      "title": "Application Integration",
+      "subtitle": "Queues and topics so pieces of an app can fail apart",
+      "start": 31562,
+      "startLabel": "8:46:02",
+      "domainId": "d3",
+      "emoji": "📨",
+      "concepts": [
+        {
+          "emoji": "📥",
+          "text": "**SQS** is a queue. Producers leave work. Consumers take it when they are ready. The lecture's example is a line of transactional emails, such as a password reset."
+        },
+        {
+          "emoji": "📣",
+          "text": "**SNS** is pub/sub. You publish to a **topic**, and it fans out to subscribers such as email, Lambda, or SQS."
+        },
+        {
+          "emoji": "🔀",
+          "text": "A queue **decouples** the web request from a slow task. The user does not wait for every downstream system."
+        },
+        {
+          "emoji": "🪜",
+          "text": "**Step Functions** coordinates a series of steps. The lecture names it when a workflow is more than one message."
+        },
+        {
+          "emoji": "✉️",
+          "text": "Do not confuse **SES** (email you send) with **SNS** (notifications). The later variation notes also separate promotional email from transactional email."
+        }
+      ],
+      "examTip": "SQS is one queue of work. SNS is a fan-out. If several systems must all hear the same event, start with a topic.",
+      "questions": [
+        {
+          "prompt": "A website must send password-reset email without making the user wait on the mail system. What does the lecture use?",
+          "choices": [
+            "An SQS queue",
+            "A Dedicated Host",
+            "A network ACL",
+            "AWS Artifact"
+          ],
+          "answer": 0,
+          "why": "He queues transactional email so the slow work is decoupled from the request.",
+          "id": "integ-1"
+        },
+        {
+          "prompt": "SNS is best described as:",
+          "choices": [
+            "A pub/sub topic that fans a message out to subscribers",
+            "A virtual disk",
+            "A one-year EC2 reservation",
+            "A compliance report download"
+          ],
+          "answer": 0,
+          "why": "The lecture calls SNS a managed pub/sub service with a topic and subscribers.",
+          "id": "integ-2"
+        },
+        {
+          "prompt": "Decoupling with a queue helps because:",
+          "choices": [
+            "The sender and the worker no longer have to succeed at the same moment",
+            "IAM is no longer required",
+            "The Region becomes an edge location",
+            "Spot Instances can no longer be interrupted"
+          ],
+          "answer": 0,
+          "why": "The producer can succeed even if the consumer is busy or briefly down.",
+          "id": "integ-3"
+        },
+        {
+          "prompt": "You need one event to reach Lambda, email, and a queue. Which service fits?",
+          "choices": [
+            "Amazon SNS",
+            "A single EBS volume",
+            "Amazon EFS",
+            "AWS Budgets"
+          ],
+          "answer": 0,
+          "why": "A topic fans out. A queue has consumers of that one line of work.",
+          "id": "integ-4"
+        },
+        {
+          "prompt": "Which service does the lecture name for a multi-step workflow rather than a single message?",
+          "choices": [
+            "AWS Step Functions",
+            "Amazon CloudFront",
+            "S3 Glacier Deep Archive",
+            "The Free Tier"
+          ],
+          "answer": 0,
+          "why": "Step Functions is the orchestration service in the integration set.",
+          "id": "integ-5"
+        }
+      ]
+    },
+    {
+      "id": "conta",
+      "topicId": "tp_awsct1",
+      "title": "Containers",
+      "subtitle": "Run a package, or let AWS run the hosts",
+      "start": 32583,
+      "startLabel": "9:03:03",
+      "domainId": "d3",
+      "emoji": "📦",
+      "concepts": [
+        {
+          "emoji": "📦",
+          "text": "A **container** packages an app and its libraries so it runs the same way on any host that supports the runtime."
+        },
+        {
+          "emoji": "🚢",
+          "text": "**ECS** is AWS's container orchestrator. **EKS** is the managed **Kubernetes** option."
+        },
+        {
+          "emoji": "📚",
+          "text": "**ECR** is the registry where you store the images ECS or EKS pull."
+        },
+        {
+          "emoji": "⚡",
+          "text": "**Fargate** runs those containers without you managing the EC2 hosts under the cluster."
+        },
+        {
+          "emoji": "🖥️",
+          "text": "You can also run containers yourself on **EC2**. You then patch those hosts. **Fargate** moves that work to AWS."
+        }
+      ],
+      "examTip": "ECS and EKS both run containers. EKS is the one that is Kubernetes. ECR stores the images. Fargate removes the cluster's servers.",
+      "questions": [
+        {
+          "prompt": "Which service is managed Kubernetes on AWS?",
+          "choices": [
+            "Amazon EKS",
+            "Amazon ECR",
+            "Amazon EBS",
+            "AWS Budgets"
+          ],
+          "answer": 0,
+          "why": "EKS is Elastic Kubernetes Service. ECS is the other orchestrator. ECR is the registry.",
+          "id": "conta-1"
+        },
+        {
+          "prompt": "Where do you store container images for ECS or EKS?",
+          "choices": [
+            "Amazon ECR",
+            "AWS Shield",
+            "AWS Artifact",
+            "A Route 53 health check"
+          ],
+          "answer": 0,
+          "why": "ECR is the registry in the course's initialism list and the container chapter.",
+          "id": "conta-2"
+        },
+        {
+          "prompt": "Fargate changes the shared-responsibility split by:",
+          "choices": [
+            "Making you patch the container hosts",
+            "Running the containers without those hosts to manage",
+            "Replacing IAM",
+            "Turning the cluster into Glacier"
+          ],
+          "answer": 1,
+          "why": "The lecture calls Fargate serverless containers.",
+          "id": "conta-3"
+        },
+        {
+          "prompt": "ECS is:",
+          "choices": [
+            "AWS's own container orchestration service",
+            "A relational database",
+            "A support plan",
+            "A DNS service"
+          ],
+          "answer": 0,
+          "why": "Elastic Container Service runs containers. It is not Kubernetes unless you chose EKS.",
+          "id": "conta-4"
+        },
+        {
+          "prompt": "If you run the container cluster on EC2 yourself, who patches those instances?",
+          "choices": [
+            "You do",
+            "Amazon GuardDuty",
+            "The S3 lifecycle rule",
+            "AWS Support Basic, automatically"
+          ],
+          "answer": 0,
+          "why": "EC2 hosts stay on your side of the model. Fargate is the choice that removes them.",
+          "id": "conta-5"
+        }
+      ]
+    },
+    {
+      "id": "gover",
+      "topicId": "tp_awsgv1",
+      "title": "Governance",
+      "subtitle": "Many accounts, with a fence around what they can do",
+      "start": 33232,
+      "startLabel": "9:13:52",
+      "domainId": "d2",
+      "emoji": "🏛️",
+      "concepts": [
+        {
+          "emoji": "🏢",
+          "text": "**AWS Organizations** creates and groups accounts. Accounts sit in **organizational units**, and those units can nest."
+        },
+        {
+          "emoji": "🛑",
+          "text": "A **service control policy (SCP)** is a permissions boundary for an account, an OU, or the whole organization. It limits what IAM can grant. It does not grant access by itself."
+        },
+        {
+          "emoji": "🧾",
+          "text": "**Consolidated billing** pays many accounts from the management account on one bill, and usage can pool for volume discounts."
+        },
+        {
+          "emoji": "🔒",
+          "text": "Each account still has its own **root user**. Serious workloads are separated by account so a mistake stays smaller."
+        },
+        {
+          "emoji": "🚫",
+          "text": "Once **Organizations** is on, the course says you do not casually turn it off. Plan the **account structure** first."
+        }
+      ],
+      "examTip": "An SCP can only restrict. The IAM policy in the account still has to allow the action. Both must say yes.",
+      "questions": [
+        {
+          "prompt": "What does a service control policy do?",
+          "choices": [
+            "It grants admin access to every user",
+            "It sets the maximum permissions for accounts in an organization",
+            "It replaces the need for a password",
+            "It stores objects"
+          ],
+          "answer": 1,
+          "why": "The lecture describes an SCP as an IAM-style policy applied across the organization to limit what accounts can do.",
+          "id": "gover-1"
+        },
+        {
+          "prompt": "Consolidated billing means:",
+          "choices": [
+            "Each account must use a different credit card and cannot be combined",
+            "One management account can pay for member accounts on a single bill",
+            "Spot pricing is disabled",
+            "MFA is optional for root"
+          ],
+          "answer": 1,
+          "why": "Organizations can put many accounts on one bill.",
+          "id": "gover-2"
+        },
+        {
+          "prompt": "Where do accounts sit inside Organizations?",
+          "choices": [
+            "In organizational units",
+            "Inside an EBS snapshot",
+            "In a CloudFront behavior",
+            "In a single security group"
+          ],
+          "answer": 0,
+          "why": "The course places accounts in OUs, which can be nested.",
+          "id": "gover-3"
+        },
+        {
+          "prompt": "An SCP denies an action, and an IAM policy in the account allows it. What happens?",
+          "choices": [
+            "The action is allowed, because IAM wins",
+            "The action is denied, because the SCP is a boundary",
+            "The action is allowed only on Spot",
+            "The Free Tier covers it"
+          ],
+          "answer": 1,
+          "why": "The boundary has to allow it and IAM has to allow it.",
+          "id": "gover-4"
+        },
+        {
+          "prompt": "Why does the course separate serious workloads into different accounts?",
+          "choices": [
+            "So a mistake or compromise stays in a smaller boundary",
+            "Because one account cannot have a VPC",
+            "Because Lambda requires a second root user",
+            "Because S3 bucket names must include the OU"
+          ],
+          "answer": 0,
+          "why": "Account boundaries are the governance tool. SCPs then fence what those accounts may do.",
+          "id": "gover-5"
+        }
+      ]
+    },
+    {
+      "id": "prov",
+      "topicId": "tp_awspv1",
+      "title": "Provisioning",
+      "subtitle": "Say what you want, or script the steps",
+      "start": 34990,
+      "startLabel": "9:43:10",
+      "domainId": "d3",
+      "emoji": "📜",
+      "concepts": [
+        {
+          "emoji": "📄",
+          "text": "**CloudFormation** is infrastructure as code. The lecture calls it **declarative**: the template says what should exist."
+        },
+        {
+          "emoji": "🧑‍💻",
+          "text": "The **Cloud Development Kit (CDK)** is the **imperative** option. You write code in a programming language, and it produces the cloud setup."
+        },
+        {
+          "emoji": "👀",
+          "text": "Declarative templates are explicit. A huge **template** can still hide a mistake if you stop reading it."
+        },
+        {
+          "emoji": "🔁",
+          "text": "**Infrastructure as code** lets you recreate an environment. Clicking the console once does not leave a reviewable definition."
+        },
+        {
+          "emoji": "🧰",
+          "text": "**Systems Manager** and **CloudShell** run commands. **CloudFormation** and **CDK** define the resources."
+        }
+      ],
+      "examTip": "CloudFormation describes the end state. CDK writes the steps in a language you already use. Both are infrastructure as code.",
+      "questions": [
+        {
+          "prompt": "Which tool does the lecture call declarative infrastructure as code?",
+          "choices": [
+            "AWS CloudFormation",
+            "Amazon EC2",
+            "AWS Shield",
+            "Amazon SES"
+          ],
+          "answer": 0,
+          "why": "A CloudFormation template states what should exist.",
+          "id": "prov-1"
+        },
+        {
+          "prompt": "How does the lecture describe the CDK?",
+          "choices": [
+            "Imperative infrastructure as code in a programming language",
+            "A DDoS service",
+            "A key-value database",
+            "A support plan"
+          ],
+          "answer": 0,
+          "why": "He contrasts CDK as imperative with CloudFormation as declarative.",
+          "id": "prov-2"
+        },
+        {
+          "prompt": "The main reason to provision with a template instead of the console is:",
+          "choices": [
+            "You can review and repeat the same environment",
+            "Templates disable IAM",
+            "Templates are required for the Free Tier",
+            "Templates replace the need for a Region"
+          ],
+          "answer": 0,
+          "why": "Infrastructure as code is the repeatable path the exam guide describes.",
+          "id": "prov-3"
+        },
+        {
+          "prompt": "A risk the lecture names for a very large declarative template is:",
+          "choices": [
+            "You might miss a setting because the file is so big",
+            "It cannot create a VPC",
+            "It always uses Spot",
+            "It publishes the root password"
+          ],
+          "answer": 0,
+          "why": "He says a huge template can hide a mistake even though the model is explicit.",
+          "id": "prov-4"
+        },
+        {
+          "prompt": "CloudShell is different from CloudFormation because CloudShell:",
+          "choices": [
+            "Runs commands in a browser",
+            "Is the template that declares every resource",
+            "Is a Glacier storage class",
+            "Is an SCP"
+          ],
+          "answer": 0,
+          "why": "CloudShell is a shell. CloudFormation is the resource definition.",
+          "id": "prov-5"
+        }
+      ]
+    },
+    {
+      "id": "servl",
+      "topicId": "tp_awssv1",
+      "title": "Serverless Services",
+      "subtitle": "Bring the code, not the servers",
+      "start": 36245,
+      "startLabel": "10:04:05",
+      "domainId": "d3",
+      "emoji": "⚡",
+      "concepts": [
+        {
+          "emoji": "λ",
+          "text": "**Lambda** runs a function when something happens. You do not provision the machine that executes it."
+        },
+        {
+          "emoji": "📦",
+          "text": "**Fargate** does the same shift for containers: AWS runs the hosts."
+        },
+        {
+          "emoji": "📨",
+          "text": "Serverless apps often use **SQS**, **SNS**, and **Step Functions** so functions stay small and events connect them."
+        },
+        {
+          "emoji": "💳",
+          "text": "You pay for **requests and duration**, not for an idle server you keep reserved all month."
+        },
+        {
+          "emoji": "🤝",
+          "text": "You still own the **code**, the **permissions**, and the **data**. AWS owns the platform under the function."
+        }
+      ],
+      "examTip": "Serverless does not mean no security work. The function's IAM role and the data it touches are still yours.",
+      "questions": [
+        {
+          "prompt": "Which pair are the serverless compute options in this course?",
+          "choices": [
+            "Lambda and Fargate",
+            "EBS and EFS",
+            "Basic Support and Developer Support",
+            "Backup and restore and pilot light"
+          ],
+          "answer": 0,
+          "why": "Lambda is serverless functions. Fargate is serverless containers.",
+          "id": "servl-1"
+        },
+        {
+          "prompt": "A Lambda function still requires you to:",
+          "choices": [
+            "Patch the hypervisor each week",
+            "Set the permissions the function uses",
+            "Choose a Dedicated Host",
+            "Buy a one-year reservation for each request"
+          ],
+          "answer": 1,
+          "why": "Shared responsibility moves the fleet to AWS and leaves permissions and code with you.",
+          "id": "servl-2"
+        },
+        {
+          "prompt": "Why pair Lambda with SQS in the lecture's style of design?",
+          "choices": [
+            "So a slow or bursty task waits in a queue instead of inside the request",
+            "So the function becomes the root user",
+            "So MFA can be disabled",
+            "So the account leaves Organizations"
+          ],
+          "answer": 0,
+          "why": "The queue decouples work. The function consumes it.",
+          "id": "servl-3"
+        },
+        {
+          "prompt": "Serverless billing is closest to:",
+          "choices": [
+            "Paying for an idle server all month whether or not it runs",
+            "Paying for the requests and time you actually use",
+            "A fixed Enterprise Support minimum only",
+            "A per-Availability-Zone tax"
+          ],
+          "answer": 1,
+          "why": "The course's pay-as-you-go idea applies: you are not buying the idle host.",
+          "id": "servl-4"
+        },
+        {
+          "prompt": "Fargate is serverless because:",
+          "choices": [
+            "You do not manage the servers under the containers",
+            "It only stores archives",
+            "It replaces DNS",
+            "It is a support plan"
+          ],
+          "answer": 0,
+          "why": "That is the lecture's description of Fargate.",
+          "id": "servl-5"
+        }
+      ]
+    },
+    {
+      "id": "windo",
+      "topicId": "tp_awswi1",
+      "title": "Windows on AWS",
+      "subtitle": "Microsoft workloads without a server room",
+      "start": 36515,
+      "startLabel": "10:08:35",
+      "domainId": "d3",
+      "emoji": "🪟",
+      "concepts": [
+        {
+          "emoji": "🗄️",
+          "text": "**SQL Server on RDS** is the managed way to run that engine. You pick a version. You do not patch the database host yourself."
+        },
+        {
+          "emoji": "👥",
+          "text": "**Directory Service** runs **Microsoft Active Directory** as a managed directory."
+        },
+        {
+          "emoji": "📄",
+          "text": "**License Manager** tracks licenses from vendors such as Microsoft. The exam guide also contrasts **bring your own license** with a license included by AWS."
+        },
+        {
+          "emoji": "📁",
+          "text": "**FSx for Windows File Server** is managed Windows file storage, the SMB share many Windows apps expect."
+        },
+        {
+          "emoji": "🖥️",
+          "text": "**WorkSpaces** is a cloud desktop. The SDK the lecture mentions also supports **.NET**, which Windows teams already use."
+        }
+      ],
+      "examTip": "Know the job: RDS for SQL Server, Directory Service for Active Directory, FSx for the Windows file share, WorkSpaces for the desktop.",
+      "questions": [
+        {
+          "prompt": "Which service does the lecture use for a managed SQL Server database?",
+          "choices": [
+            "Amazon RDS",
+            "Amazon SQS",
+            "AWS Shield",
+            "Amazon CloudFront"
+          ],
+          "answer": 0,
+          "why": "SQL Server on RDS is the managed database in the Windows chapter.",
+          "id": "windo-1"
+        },
+        {
+          "prompt": "Managed Microsoft Active Directory on AWS is:",
+          "choices": [
+            "AWS Directory Service",
+            "Amazon EBS",
+            "AWS Budgets",
+            "A network ACL"
+          ],
+          "answer": 0,
+          "why": "The lecture names Directory Service for running Active Directory as a managed service.",
+          "id": "windo-2"
+        },
+        {
+          "prompt": "FSx for Windows File Server provides:",
+          "choices": [
+            "A managed Windows file share",
+            "A DDoS edge",
+            "A scaled exam score",
+            "A Spot discount"
+          ],
+          "answer": 0,
+          "why": "He describes it as fully managed storage built for Windows.",
+          "id": "windo-3"
+        },
+        {
+          "prompt": "WorkSpaces is:",
+          "choices": [
+            "A virtual desktop",
+            "An archive storage class",
+            "A queue",
+            "A Region"
+          ],
+          "answer": 0,
+          "why": "The lecture says WorkSpaces lets you run a virtual desktop.",
+          "id": "windo-4"
+        },
+        {
+          "prompt": "License Manager, in this chapter, helps you:",
+          "choices": [
+            "Track software licenses from vendors such as Microsoft",
+            "Terminate every EC2 instance",
+            "Disable MFA",
+            "Replace Route 53"
+          ],
+          "answer": 0,
+          "why": "The lecture introduces it for vendor licenses, including Microsoft.",
+          "id": "windo-5"
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "topicId": "tp_awslg1",
+      "title": "Logging",
+      "subtitle": "Metrics, alarms, API history, and traces",
+      "start": 37037,
+      "startLabel": "10:17:17",
+      "domainId": "d2",
+      "emoji": "📈",
+      "concepts": [
+        {
+          "emoji": "📊",
+          "text": "**CloudWatch** is the lecture's umbrella. Know five pieces: **logs**, **metrics**, **alarms**, **dashboards**, and **EventBridge** (the newer name for CloudWatch Events)."
+        },
+        {
+          "emoji": "🔔",
+          "text": "An **alarm** fires when a metric crosses a line. **EventBridge** can run something on a schedule or when an event arrives."
+        },
+        {
+          "emoji": "🕵️",
+          "text": "**CloudTrail** records API activity. The lecture's habit is to create a trail so you can see who did what."
+        },
+        {
+          "emoji": "🧵",
+          "text": "**X-Ray** traces a request across services. It is not the same as a metric alarm."
+        },
+        {
+          "emoji": "🔍",
+          "text": "CloudWatch **Logs Insights** is how the lecture searches a log group without the simple filter alone."
+        }
+      ],
+      "examTip": "CloudTrail is who called which API. CloudWatch is the health and the logs. X-Ray is the path of one request. The exam guide groups these under governance and audit.",
+      "questions": [
+        {
+          "prompt": "Which five CloudWatch pieces does the lecture tell you to know?",
+          "choices": [
+            "Logs, metrics, alarms, dashboards, and EventBridge",
+            "Users, groups, roles, policies, and root",
+            "On-Demand, Spot, Reserved, Dedicated, and Savings Plans",
+            "Business, People, Governance, Platform, and Security only"
+          ],
+          "answer": 0,
+          "why": "Those are the five he lists under CloudWatch, with EventBridge as the events piece.",
+          "id": "logs-1"
+        },
+        {
+          "prompt": "A trail of who called an AWS API is:",
+          "choices": [
+            "AWS CloudTrail",
+            "Amazon EBS",
+            "Amazon WorkSpaces",
+            "AWS Budgets"
+          ],
+          "answer": 0,
+          "why": "The lecture introduces CloudTrail as the record of API actions.",
+          "id": "logs-2"
+        },
+        {
+          "prompt": "X-Ray is for:",
+          "choices": [
+            "Tracing a request across services",
+            "Reserving an EC2 instance",
+            "Blocking an IP on a subnet",
+            "Paying many accounts on one bill"
+          ],
+          "answer": 0,
+          "why": "He introduces X-Ray as the tracing tool, separate from CloudWatch metrics.",
+          "id": "logs-3"
+        },
+        {
+          "prompt": "CloudWatch Logs Insights is used to:",
+          "choices": [
+            "Search and analyze log data",
+            "Launch a Dedicated Host",
+            "Create a root user",
+            "Choose a Spot price"
+          ],
+          "answer": 0,
+          "why": "The lecture switches to Logs Insights for a stronger search than the basic filter.",
+          "id": "logs-4"
+        },
+        {
+          "prompt": "An alarm in CloudWatch is:",
+          "choices": [
+            "A notification when a metric crosses a threshold",
+            "A permanent deny on an SCP",
+            "A storage class",
+            "A CAF focus area"
+          ],
+          "answer": 0,
+          "why": "Alarms watch metrics. EventBridge reacts to events and schedules.",
+          "id": "logs-5"
+        }
+      ]
+    },
+    {
+      "id": "mlai",
+      "topicId": "tp_awsml1",
+      "title": "ML and AI and Big Data",
+      "subtitle": "Ready-made models, and the tools that move data",
+      "start": 37870,
+      "startLabel": "10:31:10",
+      "domainId": "d3",
+      "emoji": "🤖",
+      "concepts": [
+        {
+          "emoji": "🗣️",
+          "text": "**Transcribe** turns speech into text. **Translate** translates text. **Textract** reads text out of scanned documents."
+        },
+        {
+          "emoji": "💬",
+          "text": "**Comprehend** finds meaning in text such as support tickets and social posts. **Forecast** projects a time series, such as demand."
+        },
+        {
+          "emoji": "👁️",
+          "text": "The **Lookout** family in the lecture inspects equipment, metrics, or images for anomalies."
+        },
+        {
+          "emoji": "🧪",
+          "text": "**SageMaker** is where you build and train your own models. The ready-made services above are for when you do not want to train one."
+        },
+        {
+          "emoji": "📚",
+          "text": "The exam guide's analytics examples that this course also names are **Athena**, **Kinesis**, and **Glue**: query data, take a stream, and prepare data."
+        }
+      ],
+      "examTip": "If the question describes the job (speech to text, OCR, forecast), pick the managed AI service. SageMaker is the build-your-own path.",
+      "questions": [
+        {
+          "prompt": "Audio files need to become text. Which service does the lecture name?",
+          "choices": [
+            "Amazon Transcribe",
+            "Amazon EBS",
+            "AWS Budgets",
+            "AWS Shield"
+          ],
+          "answer": 0,
+          "why": "Transcribe is the speech-to-text service in the lecture.",
+          "id": "mlai-1"
+        },
+        {
+          "prompt": "Scanned paper forms need their text pulled out. Which service fits?",
+          "choices": [
+            "Amazon Textract",
+            "Amazon SQS",
+            "AWS Organizations",
+            "A network ACL"
+          ],
+          "answer": 0,
+          "why": "The lecture calls Textract the OCR tool for scanned documents.",
+          "id": "mlai-2"
+        },
+        {
+          "prompt": "You want a forecast from historical numbers, not a custom model you train yourself. Which service does the lecture point to?",
+          "choices": [
+            "Amazon Forecast",
+            "Amazon WorkSpaces",
+            "AWS Artifact",
+            "Dedicated Hosts"
+          ],
+          "answer": 0,
+          "why": "Forecast is the time-series service he describes.",
+          "id": "mlai-3"
+        },
+        {
+          "prompt": "SageMaker belongs in the answer when the team must:",
+          "choices": [
+            "Build and train its own model",
+            "Only translate a sentence with a managed API",
+            "Pay one bill for many accounts",
+            "Block a single IP"
+          ],
+          "answer": 0,
+          "why": "The managed APIs cover a fixed job. SageMaker is the platform for your own models.",
+          "id": "mlai-4"
+        },
+        {
+          "prompt": "Which analytics trio does the exam guide list, and this course's big-data scope includes?",
+          "choices": [
+            "Athena, Kinesis, and Glue",
+            "Basic, Developer, and Business",
+            "EBS, EFS, and Glacier only as databases",
+            "Pilot light, warm standby, and active-active"
+          ],
+          "answer": 0,
+          "why": "The exam guide names Athena, Kinesis, and Glue as the analytics examples.",
+          "id": "mlai-5"
+        }
+      ]
+    },
+    {
+      "id": "well",
+      "topicId": "tp_awswa1",
+      "title": "AWS Well Architected Framework",
+      "subtitle": "Five pillars in the lecture, and a trade-off",
+      "start": 40360,
+      "startLabel": "11:12:40",
+      "domainId": "d1",
+      "emoji": "⚖️",
+      "concepts": [
+        {
+          "emoji": "📄",
+          "text": "The **Well-Architected Framework** is AWS's white paper of design practices. The lecture also says to know the general definitions, the design principles, and the review process, not only the pillars."
+        },
+        {
+          "emoji": "5️⃣",
+          "text": "The lecture's five pillars are **operational excellence**, **security**, **reliability**, **performance efficiency**, and **cost optimization**."
+        },
+        {
+          "emoji": "🌱",
+          "text": "The official CLF-C02 exam guide also names **sustainability** with those pillars. Treat it as in scope on the exam even though this lecture's list stops at five."
+        },
+        {
+          "emoji": "⚖️",
+          "text": "Pillars are lenses. The lecture says you **trade off** among them for the business. You do not maximize all of them at once."
+        },
+        {
+          "emoji": "🔐",
+          "text": "Security principles he highlights: a **central identity**, no **long-lived credentials**, trace changes, and controls at **every layer**."
+        }
+      ],
+      "examTip": "If a question lists the pillars, include sustainability. The lecture's own walk-through is the five, plus the idea that you trade them off.",
+      "questions": [
+        {
+          "prompt": "Which five pillars does this lecture name?",
+          "choices": [
+            "Operational excellence, security, reliability, performance efficiency, cost optimization",
+            "On-Demand, Spot, Reserved, Dedicated, Savings Plans",
+            "Logs, metrics, alarms, dashboards, trails",
+            "Business, People, Governance, Platform, Operations only"
+          ],
+          "answer": 0,
+          "why": "Those are the five he writes on the board. Sustainability is the extra one in the exam guide.",
+          "id": "well-1"
+        },
+        {
+          "prompt": "What does the official exam guide add alongside those pillars?",
+          "choices": [
+            "Sustainability",
+            "A sixth EC2 pricing model called Freeze",
+            "The Free Tier as a pillar",
+            "Consolidated billing as a pillar"
+          ],
+          "answer": 0,
+          "why": "The exam guide's example list includes sustainability.",
+          "id": "well-2"
+        },
+        {
+          "prompt": "The lecture's point about the pillars is that you should:",
+          "choices": [
+            "Maximize every pillar with no trade-off",
+            "Trade off among them based on the business",
+            "Ignore security if cost is low",
+            "Use only one pillar per account"
+          ],
+          "answer": 1,
+          "why": "He says the pillars are lenses and trade-offs are normal.",
+          "id": "well-3"
+        },
+        {
+          "prompt": "Besides the pillars, the lecture says to know:",
+          "choices": [
+            "General definitions, design principles, and the review process",
+            "Only the dollar price of Enterprise Support",
+            "Only Region counts",
+            "Only AMI ids"
+          ],
+          "answer": 0,
+          "why": "He calls those out as easy to skip.",
+          "id": "well-4"
+        },
+        {
+          "prompt": "A security design principle from this part of the lecture is:",
+          "choices": [
+            "Use a central identity and avoid long-lived credentials",
+            "Put root access keys on every instance",
+            "Open every security group to the world",
+            "Turn off CloudTrail"
+          ],
+          "answer": 0,
+          "why": "He starts the security principles with centralized identity and short-lived credentials.",
+          "id": "well-5"
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "topicId": "tp_awstc1",
+      "title": "TCO and Migration",
+      "subtitle": "What the data center really costs, and how you compare",
+      "start": 41662,
+      "startLabel": "11:34:22",
+      "domainId": "d1",
+      "emoji": "🧮",
+      "concepts": [
+        {
+          "emoji": "🧮",
+          "text": "**Total cost of ownership** is the direct and indirect cost of a system. The lecture's data-center list includes hardware, monitoring, installation, people, training, software, security, licensing, and taxes."
+        },
+        {
+          "emoji": "📦",
+          "text": "**Migration Evaluator** (formerly TSO Logic) estimates today's on-premises cost so you can compare it with AWS. It collects with an **agentless** collector."
+        },
+        {
+          "emoji": "🧑‍💼",
+          "text": "One exam-style benefit he names: staff time can move from **managing infrastructure** to work that **makes revenue**."
+        },
+        {
+          "emoji": "🔀",
+          "text": "The **Schema Conversion Tool** helps when a database engine changes and the schema will not map by hand, including relational toward NoSQL."
+        },
+        {
+          "emoji": "💵",
+          "text": "The old TCO calculator's job is now the **AWS Pricing Calculator**, a browser tool that does not need an AWS account."
+        }
+      ],
+      "examTip": "TCO is more than the hardware invoice. Include people, power, software, and the time staff spend keeping it alive.",
+      "questions": [
+        {
+          "prompt": "Total cost of ownership, in this lecture, includes:",
+          "choices": [
+            "Only the sticker price of a server",
+            "Direct and indirect costs, such as people, software, licensing, and facilities",
+            "Only the Spot discount",
+            "Only Enterprise Support"
+          ],
+          "answer": 1,
+          "why": "He defines TCO as direct and indirect cost, then lists the data-center items.",
+          "id": "tco-1"
+        },
+        {
+          "prompt": "Migration Evaluator is used to:",
+          "choices": [
+            "Compare current on-premises cost with a planned AWS cost",
+            "Block an IP address",
+            "Trace a Lambda request",
+            "Store container images"
+          ],
+          "answer": 0,
+          "why": "The lecture describes it as the estimate tool, using an agentless collector.",
+          "id": "tco-2"
+        },
+        {
+          "prompt": "Which benefit does the lecture say you can expect to see on the exam?",
+          "choices": [
+            "Staff move from running infrastructure to revenue-generating work",
+            "Every workload must stay on-premises",
+            "MFA is removed after migration",
+            "Regions are merged into one zone"
+          ],
+          "answer": 0,
+          "why": "He flags that staffing shift as an exam point.",
+          "id": "tco-3"
+        },
+        {
+          "prompt": "The AWS Pricing Calculator, as the lecture introduces it:",
+          "choices": [
+            "Requires an AWS account before you can estimate",
+            "Runs in the browser and does not need an account",
+            "Replaces IAM",
+            "Only prices Dedicated Hosts"
+          ],
+          "answer": 1,
+          "why": "He says you can estimate without an account, and that this calculator replaced the old TCO calculator.",
+          "id": "tco-4"
+        },
+        {
+          "prompt": "The Schema Conversion Tool helps when:",
+          "choices": [
+            "A source database schema must be mapped onto a different target",
+            "You need a pub/sub topic",
+            "You need a Windows desktop",
+            "You need a second root user"
+          ],
+          "answer": 0,
+          "why": "The lecture uses it when engines differ, including relational to NoSQL.",
+          "id": "tco-5"
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "topicId": "tp_awsbl1",
+      "title": "Billing Pricing and Support",
+      "subtitle": "See the bill, catch the surprise, and know who picks up the phone",
+      "start": 42476,
+      "startLabel": "11:47:56",
+      "domainId": "d4",
+      "emoji": "🧾",
+      "concepts": [
+        {
+          "emoji": "🧮",
+          "text": "The **AWS Pricing Calculator** estimates a workload in the browser. The lecture says you do not need an account, and that it replaced the older TCO calculator."
+        },
+        {
+          "emoji": "🔔",
+          "text": "**AWS Budgets** warns you as spend or forecast approaches a limit. **Cost Explorer** is where you look back at what you already spent."
+        },
+        {
+          "emoji": "🧾",
+          "text": "**Consolidated billing** in Organizations puts member accounts on one bill from the management account."
+        },
+        {
+          "emoji": "🛟",
+          "text": "The lecture's support plans are **Basic** (free), **Developer**, **Business**, and **Enterprise**. Basic and Developer include **7 Trusted Advisor checks**. Business and above include **all** of the checks."
+        },
+        {
+          "emoji": "👤",
+          "text": "Only **Enterprise** includes a **Technical Account Manager**. The lecture says the exam asks which tier is more expensive and which feature you get, not the percentage formula."
+        }
+      ],
+      "examTip": "Answer support questions by capability: 7 Trusted Advisor checks versus all checks, and a Technical Account Manager only on Enterprise. The official guide also names Business Support+ and Unified Operations, so match the feature, not a memorized price.",
+      "questions": [
+        {
+          "prompt": "Which tool estimates a future AWS bill and, in this lecture, does not need an account?",
+          "choices": [
+            "AWS Pricing Calculator",
+            "Amazon GuardDuty",
+            "Amazon Textract",
+            "A security group"
+          ],
+          "answer": 0,
+          "why": "The Pricing Calculator is the browser estimator he describes.",
+          "id": "bill-1"
+        },
+        {
+          "prompt": "You want an alert before spend passes a number you set. Which service is that?",
+          "choices": [
+            "AWS Budgets",
+            "Amazon Transcribe",
+            "AWS Fargate",
+            "Amazon ECR"
+          ],
+          "answer": 0,
+          "why": "Budgets is the alert. Cost Explorer is the look-back.",
+          "id": "bill-2"
+        },
+        {
+          "prompt": "Cost Explorer is for:",
+          "choices": [
+            "Reviewing cost and usage that already happened",
+            "Launching a Windows desktop",
+            "Blocking DDoS at the edge",
+            "Converting a database schema"
+          ],
+          "answer": 0,
+          "why": "The exam guide pairs Budgets and Cost Explorer as the cost-management tools.",
+          "id": "bill-3"
+        },
+        {
+          "prompt": "In the lecture, who gets every Trusted Advisor check?",
+          "choices": [
+            "Basic and Developer",
+            "Business and above",
+            "Only the Free Tier",
+            "Only IAM users"
+          ],
+          "answer": 1,
+          "why": "He says Basic and Developer get seven checks, and Business gets all of them.",
+          "id": "bill-4"
+        },
+        {
+          "prompt": "A Technical Account Manager is included with which lecture plan?",
+          "choices": [
+            "Basic",
+            "Developer",
+            "Business",
+            "Enterprise"
+          ],
+          "answer": 3,
+          "why": "The course reserves the TAM for Enterprise.",
+          "id": "bill-5"
+        }
+      ]
+    },
+    {
+      "id": "secur",
+      "topicId": "tp_awsse1",
+      "title": "Security",
+      "subtitle": "DDoS protection, findings, and where the compliance reports live",
+      "start": 45785,
+      "startLabel": "12:43:05",
+      "domainId": "d2",
+      "emoji": "🛡️",
+      "concepts": [
+        {
+          "emoji": "🌊",
+          "text": "A **DDoS** attack floods a target with fake traffic so real users cannot get through."
+        },
+        {
+          "emoji": "🛟",
+          "text": "**Shield Standard** is the built-in DDoS protection. The lecture says you are using it when traffic enters through **Route 53**, **CloudFront**, and similar front doors."
+        },
+        {
+          "emoji": "🧱",
+          "text": "**AWS WAF** is the web application firewall. The lecture attaches it at a load balancer, in front of the application."
+        },
+        {
+          "emoji": "🔎",
+          "text": "**GuardDuty** looks for suspicious activity, including in CloudTrail. **Inspector** is the service the exam guide names for finding security issues in workloads. **Artifact** is where you download compliance reports."
+        },
+        {
+          "emoji": "🏪",
+          "text": "Third-party security products can be bought in **AWS Marketplace**. Trusted Advisor also flags common gaps, which ties this chapter back to the support plans."
+        }
+      ],
+      "examTip": "Shield Standard comes with the edge services. WAF is the request filter you attach. Artifact is the report library, not a firewall.",
+      "questions": [
+        {
+          "prompt": "What is a DDoS attack, in this lecture?",
+          "choices": [
+            "A flood of fake traffic meant to disrupt a target",
+            "A one-year EC2 discount",
+            "A shared file system",
+            "A billing alert"
+          ],
+          "answer": 0,
+          "why": "He defines it as fake traffic that crowds out real users.",
+          "id": "secur-1"
+        },
+        {
+          "prompt": "When does the lecture say you are using Shield Standard?",
+          "choices": [
+            "When traffic comes in through Route 53 or CloudFront",
+            "Only after you buy Enterprise Support",
+            "Only on a Dedicated Host",
+            "Only inside Glacier Deep Archive"
+          ],
+          "answer": 0,
+          "why": "Those entry points are the ones he names for Shield Standard.",
+          "id": "secur-2"
+        },
+        {
+          "prompt": "Where does the lecture attach a web application firewall?",
+          "choices": [
+            "On a load balancer in front of the app",
+            "On the root user's MFA device",
+            "Inside a Savings Plan",
+            "On an SCP only"
+          ],
+          "answer": 0,
+          "why": "He points at the load balancer as the place to attach a WAF and a certificate.",
+          "id": "secur-3"
+        },
+        {
+          "prompt": "Where do you download AWS compliance reports?",
+          "choices": [
+            "AWS Artifact",
+            "Amazon WorkSpaces",
+            "AWS Budgets",
+            "Amazon SQS"
+          ],
+          "answer": 0,
+          "why": "The exam guide names Artifact as the place for compliance information, and the course treats it as that library.",
+          "id": "secur-4"
+        },
+        {
+          "prompt": "GuardDuty's job in the lecture is to:",
+          "choices": [
+            "Detect suspicious or malicious activity",
+            "Reserve EC2 capacity for three years",
+            "Host a Windows file share",
+            "Estimate on-premises TCO"
+          ],
+          "answer": 0,
+          "why": "He calls GuardDuty the intrusion detection on signals such as CloudTrail.",
+          "id": "secur-5"
+        }
+      ]
+    },
+    {
+      "id": "varia",
+      "topicId": "tp_awsvs1",
+      "title": "Variation Study",
+      "subtitle": "Read the short names the exam actually uses",
+      "start": 48687,
+      "startLabel": "13:31:27",
+      "domainId": "d3",
+      "emoji": "🔤",
+      "concepts": [
+        {
+          "emoji": "🔤",
+          "text": "The closing chapter is an **initialism** drill. People say the short name, and the question will too."
+        },
+        {
+          "emoji": "☁️",
+          "text": "Core ones from the course list: **EC2** virtual machines, **S3** object storage, **EBS** block disks, **EFS** shared files, **VPC** your network, **RDS** relational databases."
+        },
+        {
+          "emoji": "📨",
+          "text": "**SQS** queue, **SNS** notifications, **SES** email you send. **IAM** is identity and access management."
+        },
+        {
+          "emoji": "📦",
+          "text": "**ECS**, **EKS**, and **ECR** are containers, Kubernetes, and the image registry. **ELB** is a load balancer. **ASG** is an Auto Scaling group."
+        },
+        {
+          "emoji": "🧠",
+          "text": "**POLP** is the principle of least privilege. It is an idea, not a service. **TAM** is the Technical Account Manager on Enterprise Support. **CFN** is CloudFormation."
+        }
+      ],
+      "examTip": "Expand the short name before you answer. If it is not a service, do not pick it as one. POLP is a rule. TAM is a person on Enterprise Support.",
+      "questions": [
+        {
+          "prompt": "What does S3 stand for in this course?",
+          "choices": [
+            "Simple Storage Service",
+            "Secure Support System",
+            "Serverless SQL",
+            "Shared Spot Savings"
+          ],
+          "answer": 0,
+          "why": "S3 is Simple Storage Service, the object store.",
+          "id": "varia-1"
+        },
+        {
+          "prompt": "SQS and SNS differ as:",
+          "choices": [
+            "SQS is a queue and SNS is a notification topic",
+            "SQS is DNS and SNS is a desktop",
+            "They are two storage classes",
+            "SQS is a support plan and SNS is a pillar"
+          ],
+          "answer": 0,
+          "why": "The variation list and the integration chapter use those expansions.",
+          "id": "varia-2"
+        },
+        {
+          "prompt": "POLP is:",
+          "choices": [
+            "A service you launch in a Region",
+            "The principle of least privilege, not a service",
+            "A pricing model",
+            "A storage class"
+          ],
+          "answer": 1,
+          "why": "The course list marks POLP as a concept.",
+          "id": "varia-3"
+        },
+        {
+          "prompt": "EKS is the short name for:",
+          "choices": [
+            "Elastic Kubernetes Service",
+            "Elastic Key Store",
+            "Enterprise Known Support",
+            "Edge Location Cache"
+          ],
+          "answer": 0,
+          "why": "EKS is the managed Kubernetes service. ECS is the other container service. ECR is the registry.",
+          "id": "varia-4"
+        },
+        {
+          "prompt": "TAM on this list is:",
+          "choices": [
+            "The Technical Account Manager",
+            "A type of EC2 instance",
+            "A Glacier retrieval tier",
+            "A VPC route"
+          ],
+          "answer": 0,
+          "why": "TAM is the person included with Enterprise Support.",
+          "id": "varia-5"
+        }
+      ]
+    }
+  ]
+}
