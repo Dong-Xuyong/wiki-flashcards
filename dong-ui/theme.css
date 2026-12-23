@@ -1,9 +1,11 @@
 /**
- * dong-ui — CloudCLI-inspired design tokens (original reimplementation).
- * Light: warm cream. Dark: near-black. Toggle via html.dark + theme.js.
+ * dong-ui — Canonical shared design system for Dong's Hub and apps.
+ * Warm-cream light (#f6f4ef / #ffffff) and obsidian dark (#141414 / #1f1f1f).
+ * Toggle via html.dark + theme.js. Optional per-app highlight via --app-accent.
  */
 
 :root {
+  /* Core HSL tokens (preserved for full sub-app compatibility) */
   --background: 44 22% 96%;
   --foreground: 36 25% 4%;
   --card: 0 0% 100%;
@@ -25,6 +27,7 @@
   --ring: 221.2 83.2% 53.3%;
   --radius: 0.5rem;
 
+  /* Exact palette hex tokens */
   --bg-hex: #f6f4ef;
   --fg-hex: #0d0b08;
   --card-hex: #ffffff;
@@ -34,13 +37,29 @@
   --border-hex: #e2e0d9;
   --theme-color: #f6f4ef;
 
-  --nav-glass-bg: 44 22% 96% / 0.7;
+  /* Shared surface, elevation & geometry tokens */
+  --card-radius: 16px;
+  --btn-radius: 12px;
+  --pill-radius: 999px;
+  --surface-glass: hsl(var(--card) / 0.9);
+  --surface-glass-strong: hsl(var(--card) / 0.95);
+  --surface-border: hsl(var(--border) / 0.9);
+  --surface-specular: hsl(0 0% 100% / 0.85);
+  --row-hover: hsl(36 25% 4% / 0.045);
+  --shadow-sm: 0 1px 2px hsl(36 25% 4% / 0.05), 0 4px 12px -4px hsl(36 25% 4% / 0.08);
+  --shadow-md: 0 2px 6px -1px hsl(36 25% 4% / 0.08), 0 10px 26px -8px hsl(36 25% 4% / 0.16);
+  --shadow-hover: 0 4px 10px -2px hsl(36 25% 4% / 0.11), 0 16px 32px -10px hsl(36 25% 4% / 0.22);
+
+  --nav-glass-bg: 44 22% 96% / 0.78;
   --nav-glass-blur: 20px;
   --nav-glass-saturate: 1.8;
 
+  /* Typography & per-app accent */
   --font-sans: "Encode Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --app-accent: hsl(var(--primary));
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --app-accent-border: color-mix(in srgb, var(--app-accent) 28%, hsl(var(--border)));
 
   /* Compatibility aliases for existing app CSS (do not clobber HSL tokens) */
   --bg: hsl(var(--background));
@@ -55,7 +74,7 @@
   --text-mute: hsl(var(--muted-foreground));
   --muted-text: hsl(var(--muted-foreground));
   --line: hsl(var(--border));
-  --surface: hsl(var(--card) / 0.85);
+  --surface: hsl(var(--card) / 0.88);
   --font-body: var(--font-sans);
   --font-ui: var(--font-sans);
   --font-display: var(--font-sans);
@@ -93,9 +112,21 @@ html.dark {
   --border-hex: #2b2b2b;
   --theme-color: #141414;
 
-  --nav-glass-bg: 0 0% 12% / 0.55;
+  --surface-glass: hsl(var(--card) / 0.86);
+  --surface-glass-strong: hsl(var(--card) / 0.93);
+  --surface-border: hsl(0 0% 100% / 0.11);
+  --surface-specular: hsl(0 0% 100% / 0.08);
+  --row-hover: hsl(0 0% 100% / 0.055);
+  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 12px -4px hsl(0 0% 0% / 0.45);
+  --shadow-md: 0 2px 6px -1px hsl(0 0% 0% / 0.4), 0 12px 28px -8px hsl(0 0% 0% / 0.58);
+  --shadow-hover: 0 4px 12px -2px hsl(0 0% 0% / 0.48), 0 18px 36px -10px hsl(0 0% 0% / 0.72);
+
+  --nav-glass-bg: 0 0% 10% / 0.72;
   --nav-glass-blur: 24px;
   --nav-glass-saturate: 1.6;
+
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 18%, transparent);
+  --app-accent-border: color-mix(in srgb, var(--app-accent) 32%, hsl(0 0% 100% / 0.12));
 
   --bg: hsl(var(--background));
   --bg-deep: hsl(0 0% 6%);
@@ -174,6 +205,12 @@ label {
   }
 }
 
+.tnum,
+.ui-metric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frosted navigation glass */
 .nav-glass {
   background: hsl(var(--nav-glass-bg));
   backdrop-filter: blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturate));
@@ -181,35 +218,111 @@ label {
     saturate(var(--nav-glass-saturate));
 }
 
+/* Shared elevated card primitive */
 .ui-card {
   background: hsl(var(--card));
   color: hsl(var(--card-foreground));
-  border: 1px solid hsl(var(--border) / 0.7);
-  border-radius: calc(var(--radius) + 4px);
-  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.04);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  box-shadow: inset 0 1px 0 var(--surface-specular), var(--shadow-sm);
 }
 
+.ui-card--accent {
+  background: color-mix(in srgb, var(--app-accent) 4%, hsl(var(--card)));
+  border-color: var(--app-accent-border);
+}
+
+/* Shared pill / filter chip primitives */
+.ui-pill,
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: var(--pill-radius);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ui-pill {
+  padding: 0.22rem 0.6rem;
+  font-size: 0.75rem;
+  border: 1px solid transparent;
+  background: hsl(var(--secondary));
+  color: hsl(var(--muted-foreground));
+}
+
+.ui-pill--accent {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+.ui-chip {
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  font-size: 0.82rem;
+  border: 1px solid var(--surface-border);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, transform 100ms ease;
+}
+
+.ui-chip:hover {
+  background: hsl(var(--secondary));
+}
+
+.ui-chip:active {
+  transform: scale(0.98);
+}
+
+.ui-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.35);
+}
+
+.ui-chip.is-active,
+.ui-chip[aria-pressed="true"],
+.ui-chip[aria-current="page"] {
+  background: var(--app-accent-soft);
+  border-color: var(--app-accent-border);
+  color: var(--app-accent);
+}
+
+/* Shared button primitives (44px mobile tap target, 12px radius) */
 .ui-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: var(--radius);
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  border-radius: var(--btn-radius);
   border: 1px solid transparent;
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-decoration: none;
   cursor: pointer;
-  background: hsl(var(--primary));
+  background: var(--app-accent);
   color: hsl(var(--primary-foreground));
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.12);
   transition: background-color 150ms ease, border-color 150ms ease,
-    transform 100ms ease;
+    filter 150ms ease, transform 100ms ease;
 }
 
 .ui-btn:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
+}
+
+.ui-btn:active {
+  transform: scale(0.98);
 }
 
 .ui-btn:focus-visible {
@@ -220,9 +333,17 @@ label {
 .ui-btn-ghost {
   background: hsl(var(--secondary));
   color: hsl(var(--secondary-foreground));
-  border-color: hsl(var(--border) / 0.6);
+  border-color: var(--surface-border);
+  box-shadow: none;
 }
 
+.ui-btn-ghost:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--app-accent) 8%, hsl(var(--secondary)));
+  border-color: var(--app-accent-border);
+}
+
+/* Shared theme toggle switch */
 .dong-theme-toggle {
   position: fixed;
   top: max(0.75rem, env(safe-area-inset-top));
@@ -234,14 +355,14 @@ label {
   width: 2.75rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid hsl(var(--border) / 0.7);
-  border-radius: 999px;
-  background: hsl(var(--card) / 0.85);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--pill-radius);
+  background: var(--surface-glass);
   backdrop-filter: blur(12px) saturate(1.4);
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   color: hsl(var(--foreground));
   cursor: pointer;
-  box-shadow: 0 1px 8px hsl(0 0% 0% / 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .dong-theme-toggle:focus-visible {
@@ -276,7 +397,7 @@ label {
   left: 2px;
   width: calc(1.75rem - 6px);
   height: calc(1.75rem - 6px);
-  border-radius: 999px;
+  border-radius: var(--pill-radius);
   background: hsl(var(--primary));
   transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
@@ -286,6 +407,7 @@ html.dark .dong-theme-toggle__knob {
   transform: translateX(1rem);
 }
 
+/* Shared sticky topbar for sub-apps (use with .nav-glass) */
 .dong-topbar {
   position: sticky;
   top: 0;
@@ -294,13 +416,66 @@ html.dark .dong-theme-toggle__knob {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0.5rem
+    max(1rem, env(safe-area-inset-left));
   padding-top: max(0.5rem, env(safe-area-inset-top));
-  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  border-bottom: 1px solid var(--surface-border);
+  color: hsl(var(--foreground));
+}
+
+.dong-topbar__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: var(--pill-radius);
+  border: 1px solid var(--surface-border);
+  background: hsl(var(--card) / 0.85);
+  color: hsl(var(--foreground));
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+
+.dong-topbar__back:hover {
+  background: hsl(var(--secondary));
+  border-color: var(--app-accent-border);
+}
+
+.dong-topbar__back:active {
+  transform: scale(0.98);
+}
+
+.dong-topbar__back:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.35);
+}
+
+.dong-topbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dong-topbar__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .dong-topbar .dong-theme-toggle {
   position: static;
 }
-
