@@ -1525,7 +1525,7 @@
           ${studyProgressHtml()}
           <button type="button" class="flashcard" id="card" aria-label="Reveal answer">
             <div class="swipe-label" aria-hidden="true"></div>
-            <div class="side-label" style="color:${sec.color}">Question &middot; ${esc(sectionLabel(c.section))}</div>
+            <div class="side-label"><span class="side-dot" style="background:${sec.color}" aria-hidden="true"></span>Question &middot; ${esc(sectionLabel(c.section))}</div>
             ${emojiTag(c, "div", "card-emoji")}
             <div class="q-text">${rich(qa.q)}</div>
             <div class="tap-hint">Tap card to reveal answer</div>
@@ -1557,7 +1557,7 @@
           ${studyProgressHtml()}
           <div class="flashcard" id="card">
             <div class="swipe-label" aria-hidden="true"></div>
-            <div class="side-label" style="color:${sec.color}">Answer</div>
+            <div class="side-label"><span class="side-dot" style="background:${sec.color}" aria-hidden="true"></span>Answer</div>
             <p class="answer-swipe-hint">👉 Swipe right = Good · 👈 Swipe left = Again</p>
             ${emojiTag(c, "div", "card-emoji small")}
             <div class="a-text">${rich(qa.a)}</div>

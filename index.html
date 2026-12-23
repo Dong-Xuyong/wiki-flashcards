@@ -8,23 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="dong-ui/theme.js"></script>
-  <link rel="stylesheet" href="dong-ui/theme.css?v=7" />
-  <link rel="stylesheet" href="styles.css?v=17" />
-  <link rel="stylesheet" href="suite.css?v=1" />
+  <script src="dong-ui/theme.js?v=8"></script>
+  <link rel="stylesheet" href="dong-ui/theme.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="suite.css?v=2" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
 </head>
 <body>
   <a class="skip-link" href="#view-root">Skip to content</a>
   <div id="app">
-    <header id="topbar">
-      <button id="back-btn" class="icon-btn hidden" aria-label="Back">&#8592;</button>
-      <h1 class="topbar-heading"><a id="topbar-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Study</a></h1>
-      <div id="topbar-status">
+    <header id="topbar" class="dong-topbar nav-glass">
+      <a id="hub-link" class="dong-topbar__back" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">&#8592; Hub</a>
+      <button id="back-btn" class="dong-topbar__back hidden" type="button" aria-label="Back">&#8592; Back</button>
+      <h1 id="topbar-title" class="dong-topbar__title">Study</h1>
+      <div id="topbar-status" class="dong-topbar__actions">
         <span id="topbar-meta"></span>
         <span id="sync-label" aria-live="polite"></span>
       </div>
-      <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
     </header>
     <nav class="suite-nav" aria-label="Study sections">
       <a href="/wiki-flashcards/#/" data-suite="cards">Cards</a>
@@ -32,7 +32,7 @@
       <a href="/wiki-flashcards/insights/" data-suite="insights">Insights</a>
     </nav>
     <div id="connect" hidden>
-      <button type="button" id="btn-connect">Connect GitHub to sync</button>
+      <button type="button" id="btn-connect" class="ui-btn ui-btn-ghost">Connect GitHub to sync</button>
     </div>
 
     <main id="view-root" tabindex="-1">
@@ -42,7 +42,7 @@
     <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="study-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <nav id="tabbar" aria-label="Primary navigation">
+    <nav id="tabbar" class="nav-glass" aria-label="Primary navigation">
       <button type="button" data-tab="home" class="tab nav-tab active">
         <span class="tab-icon nav-icon" aria-hidden="true">&#8962;</span>
         <span>Home</span>
@@ -67,6 +67,6 @@
   <script src="aws-study.js?v=5"></script>
   <script src="study-filter.js?v=1"></script>
   <script src="study-gestures.js?v=1"></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
