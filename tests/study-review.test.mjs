@@ -93,7 +93,7 @@ assert.match(indexHtml, /aria-label="Back to apps hub"/);
 assert.match(indexHtml, />Study</);
 assert.doesNotMatch(indexHtml, /dong-home-link/);
 assert.match(insightsHtml, /aria-label="Back to apps hub"/);
-assert.match(insightsHtml, />Wiki</);
+assert.match(insightsHtml, />Wiki Insights</);
 assert.doesNotMatch(insightsHtml, /dong-home-link/);
 assert.match(app, /setChrome\("Study"/);
 assert.match(app, /setChrome\("Library"/);

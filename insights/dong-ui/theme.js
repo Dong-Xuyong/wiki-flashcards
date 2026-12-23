@@ -1,6 +1,8 @@
 /**
  * dong-ui theme controller — light / dark with optional system default.
- * Reimplements CloudCLI-style class toggle (original code).
+ * The theme toggle lives only in the Hub (index.html); this script never
+ * auto-injects a toggle button on sub-apps, while automatically reading and
+ * applying the Hub's saved `dong-ui-theme` preference across the origin.
  */
 (function (global) {
   "use strict";
@@ -50,6 +52,8 @@
       return;
     }
     metas.forEach(function (meta) {
+      // Hub pins theme-color to the night-sky background.
+      if (meta.hasAttribute("data-dong-theme-fixed")) return;
       meta.setAttribute("content", color);
       meta.removeAttribute("media");
     });
@@ -125,12 +129,21 @@
     });
   }
 
+  var storageBound = false;
+
   function initTheme(opts) {
     opts = opts || {};
     apply(currentResolved());
 
     if (opts.toggleEl) bindToggle(opts.toggleEl);
     document.querySelectorAll("[data-dong-theme-toggle]").forEach(bindToggle);
+
+    if (!storageBound && global.addEventListener) {
+      storageBound = true;
+      global.addEventListener("storage", function (e) {
+        if (e && e.key === STORAGE_KEY) apply(currentResolved());
+      });
+    }
 
     if (global.matchMedia) {
       var mq = global.matchMedia("(prefers-color-scheme: dark)");

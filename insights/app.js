@@ -1142,7 +1142,7 @@
   }
 
   function setChrome({ title, showBack, showTabs, activeTab = "", showNav = true }) {
-    const name = title || "Wiki";
+    const name = title || "Wiki Insights";
     topTitle.textContent = name;
     document.title = name;
     topTitle.classList.remove("hidden");
@@ -1358,7 +1358,7 @@
   function renderHome(state = {}) {
     destroyPlayer();
     setChrome({
-      title: "Wiki",
+      title: "Wiki Insights",
       showBack: false,
       showTabs: false,
       activeTab: "home",
