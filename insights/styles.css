@@ -105,21 +105,27 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   font-weight: 600;
   cursor: pointer;
 }
-#topbar:has(#back-btn:not(.hidden)) #hub-link {
-  display: none;
-}
 #topbar-title {
+  display: inline-flex;
+  align-items: center;
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 44px;
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text);
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+#topbar-title:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--peach) 80%, var(--text));
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 #topbar-title.hidden { display: none; }
 

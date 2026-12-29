@@ -154,6 +154,24 @@ async function runTheme(browser, origin, theme) {
   });
   const page = await context.newPage();
   const errors = await openStories(page, origin, theme);
+
+  assert.equal(await page.locator("#hub-link").count(), 0, "no separate Hub button");
+  assert.equal((await page.locator("#topbar").innerText()).includes("Hub"), false, "topbar has no Hub label");
+  const title = page.locator("#topbar-title");
+  assert.equal(await title.evaluate((el) => el.tagName), "A");
+  assert.equal(await title.getAttribute("href"), "https://dong-xuyong.github.io/");
+  assert.equal(await title.getAttribute("aria-label"), "Back to apps hub");
+  const titleBox = await title.boundingBox();
+  assert.ok(titleBox && titleBox.height >= 44, `title tap target ${titleBox && titleBox.height}`);
+  await page.locator('[data-tab="home"]').click();
+  await page.waitForSelector("#tabbar .nav-tab.active[data-tab='home']");
+  await page.locator('[data-tab="stories"]').click();
+  await page.waitForSelector(".story-row");
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  await page.locator("#topbar").screenshot({
+    path: path.join(ARTIFACTS, `insights_topbar_${theme}.png`),
+  });
+
   await page.locator(".story-toggle").click();
   await page.waitForSelector(".story-row.is-open .cue-span");
   await page.waitForTimeout(350);
@@ -235,6 +253,19 @@ async function runTheme(browser, origin, theme) {
     (msg) => !/favicon|Failed to load resource|net::ERR|404/.test(msg)
   );
   assert.deepEqual(filtered, [], `page errors: ${filtered.join(" | ")}`);
+  await page.goto(`${origin}/wiki-flashcards/insights/#/v/fixture-cues-demo`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#back-btn:not(.hidden)");
+  assert.equal(await page.locator("#hub-link").count(), 0);
+  await page.locator("#back-btn").click();
+  await page.waitForSelector("#tabbar");
+  assert.equal(await page.locator("#back-btn").evaluate((el) => el.classList.contains("hidden")), true);
+
+  await page.goto(`${origin}/wiki-flashcards/`, { waitUntil: "networkidle" });
+  assert.equal(await page.locator("#hub-link").count(), 0, "Study has no separate Hub button");
+  assert.equal(await page.locator("#topbar-title").getAttribute("href"), "https://dong-xuyong.github.io/");
+  await page.locator('#tabbar [data-tab="library"]').click();
+  await page.waitForSelector('#tabbar [data-tab="library"].active, #tabbar [data-tab="library"][aria-current="page"]');
+
   await context.close();
 }
 

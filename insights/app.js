@@ -59,7 +59,6 @@
   const STORIES_KEY = "wiki-insights-stories-v1";
   const CUES_KEY = "wiki-insights-delivery-cues-v1";
   const STORIES_PAGE = 5;
-  const HUB_URL = "https://dong-xuyong.github.io/";
   const storyStore =
     window.WikiStories && window.GhSync && typeof GhSync.readRaw === "function"
       ? WikiStories.createStore({ gh: window.GhSync, caches: window.caches || null })
@@ -1157,6 +1156,7 @@
   function setChrome({ title, showBack, showTabs, activeTab = "", showNav = true }) {
     const name = title || "Wiki Insights";
     topTitle.textContent = name;
+    topTitle.setAttribute("aria-label", "Back to apps hub");
     document.title = name;
     topTitle.classList.remove("hidden");
     backBtn.classList.toggle("hidden", !showBack);
@@ -3679,18 +3679,6 @@
     }
   });
 
-  topTitle.setAttribute("role", "link");
-  topTitle.tabIndex = 0;
-  topTitle.title = "Back to apps hub";
-  function goHub() {
-    location.href = HUB_URL;
-  }
-  topTitle.addEventListener("click", goHub);
-  topTitle.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    goHub();
-  });
   document.addEventListener("click", (event) => {
     if (event.target.closest(".cue-span, .cue-point, #cue-tooltip")) return;
     hideCueTooltip();
