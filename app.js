@@ -366,6 +366,7 @@
   function setChrome(title, meta, showBack) {
     const name = title || "Study";
     topTitle.textContent = name;
+    topTitle.setAttribute("aria-label", "Back to apps hub");
     document.title = name;
     topMeta.textContent = meta || "";
     backBtn.classList.toggle("hidden", !showBack);

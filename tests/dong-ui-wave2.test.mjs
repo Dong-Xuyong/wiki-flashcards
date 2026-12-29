@@ -52,16 +52,23 @@ assert.match(rootThemeJs, /var STORAGE_KEY = "dong-ui-theme";/);
 assert.match(rootThemeJs, /addEventListener\("storage"/);
 assert.match(rootThemeJs, /prefers-color-scheme: dark/);
 
-// 4. Both apps use sticky .dong-topbar.nav-glass with ← Hub, Encode Sans, and NO theme toggle
+// 4. Both apps use sticky .dong-topbar.nav-glass; the title returns to the Hub.
 for (const [label, html, title] of [
   ["Study", rootHtml, "Study"],
   ["Wiki Insights", insightsHtml, "Wiki Insights"],
 ]) {
   assert.match(html, /family=Encode\+Sans:wght@400;500;600;700/, `${label} loads Encode Sans`);
   assert.match(html, /<header[^>]*id="topbar"[^>]*class="[^"]*dong-topbar[^"]*nav-glass/, `${label} uses .dong-topbar.nav-glass`);
-  assert.match(html, /class="dong-topbar__back"[^>]*href="https:\/\/dong-xuyong\.github\.io\/"/, `${label} has ← Hub link`);
-  assert.match(html, /&#8592; Hub/, `${label} renders ← Hub text`);
-  assert.match(html, new RegExp(`<h1[^>]*id="topbar-title"[^>]*class="dong-topbar__title"[^>]*>${title}<\\/h1>`), `${label} has short app title`);
+  assert.doesNotMatch(html, /id="hub-link"/, `${label} has no separate Hub button`);
+  assert.doesNotMatch(html, /&#8592; Hub/, `${label} has no ← Hub text`);
+  assert.match(
+    html,
+    new RegExp(
+      `<a[^>]*id="topbar-title"[^>]*class="dong-topbar__title"[^>]*href="https:\\/\\/dong-xuyong\\.github\\.io\\/"[^>]*aria-label="Back to apps hub"[^>]*>${title}<\\/a>`
+    ),
+    `${label} title links to the Hub`
+  );
+  assert.match(html, /id="back-btn"/, `${label} keeps the in-app Back button`);
   assert.doesNotMatch(html, /data-dong-theme-toggle/, `${label} has NO theme toggle attribute`);
   assert.doesNotMatch(html, /dong-theme-toggle/, `${label} has NO theme toggle class`);
   assert.match(html, /dong-ui\/theme\.js\?v=\d+/, `${label} cache-busts theme.js`);

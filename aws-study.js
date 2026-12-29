@@ -1427,7 +1427,10 @@
     var title = document.getElementById("topbar-title");
     var meta = document.getElementById("topbar-meta");
     var back = document.getElementById("back-btn");
-    if (title) title.textContent = "AWS";
+    if (title) {
+      title.textContent = "AWS";
+      title.setAttribute("aria-label", "Back to apps hub");
+    }
     if (meta) meta.textContent = "CLF-C02";
     if (back) back.classList.add("hidden");
   }

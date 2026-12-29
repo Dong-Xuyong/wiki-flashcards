@@ -1,0 +1,29 @@
+{
+  "_testFixture": "TEST-ONLY generic demo. Not a real insight, not shipped, not in progress-sync.",
+  "version": 1,
+  "id": "story_fixture-cues-demo",
+  "insightId": "ins_fixture-cues-demo",
+  "slug": "fixture-cues-demo",
+  "videoId": "FIXTURECUES1",
+  "videoUrl": "https://youtu.be/FIXTURECUES1",
+  "videoTitle": "Fixture: Delivery cues demo",
+  "channel": "Fixture Channel",
+  "generatedAt": "2026-12-20T12:00:00+00:00",
+  "voice": "en-US-AndrewNeural",
+  "language": "en",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Mark the delivery, keep the words plain",
+      "lesson": "A short practice story that uses every cue type once.",
+      "story": "You stand at the front of a quiet room and begin with one clear sentence. [[slow|highlight the central lesson:Say the point once, then let it land.]] [[pause]]\n\nThen the pace lifts. [[fast|rush along with the excitement:The room wakes up when the story starts moving.]] [[loud|project with confidence:Keep the key line easy to hear.]] [[soft|draws listeners closer:Lower your voice for the private detail.]] [[pause-long]]\n\nAsk the question with lift. [[up|invite the listener to consider it:What would you try first?]] Close it with weight. [[down|land the serious ending:Then choose the smaller step.]] Stress the word that carries the meaning: the [[stress|focus on the deciding word:choice]] is yours. [[breath]]\n\nShow the size of the idea. [[gesture|spread both hands apart; show the scale of the plan:Hold the whole week in view.]] Match the feeling. [[face|raise your eyebrows; show surprise:That tiny start actually worked.]] Return to a natural voice and finish.",
+      "takeaway": "I mark how I speak, then return to a natural voice.",
+      "phraseToSteal": "Say it once, then let it land.",
+      "lifeTags": ["speaking", "practice"],
+      "audio": "wiki-stories-audio/fixture-cues-demo/1.mp3",
+      "durationSec": 48,
+      "bytes": 120000,
+      "words": 120
+    }
+  ]
+}
