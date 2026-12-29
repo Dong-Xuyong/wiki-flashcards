@@ -79,5 +79,7 @@ node tests/aws-course.test.mjs
 node tests/infographic-index.test.mjs
 node tests/insights-added-today.test.mjs
 node tests/insights-stories.test.mjs
+node tests/insights-delivery-cues.test.mjs
+node tests/insights-chapters.test.mjs
 node tests/study-review.test.mjs
 ```

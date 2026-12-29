@@ -57,7 +57,9 @@
   const AGENT_KINDS = new Set(["ingested", "insight", "skipped", "note"]);
   const AGENT_ID_RE = /^[a-z0-9_-]+$/;
   const STORIES_KEY = "wiki-insights-stories-v1";
+  const CUES_KEY = "wiki-insights-delivery-cues-v1";
   const STORIES_PAGE = 5;
+  const HUB_URL = "https://dong-xuyong.github.io/";
   const storyStore =
     window.WikiStories && window.GhSync && typeof GhSync.readRaw === "function"
       ? WikiStories.createStore({ gh: window.GhSync, caches: window.caches || null })
@@ -73,6 +75,17 @@
     return String(s ?? "").replace(/[&<>"']/g, (m) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
     );
+  }
+  function plainStoryText(value) {
+    const text = String(value ?? "");
+    return window.DeliveryCues ? DeliveryCues.strip(text) : text;
+  }
+  function storyCuesVisible() {
+    try {
+      return localStorage.getItem(CUES_KEY) !== "0";
+    } catch {
+      return true;
+    }
   }
   function rich(s) {
     return esc(s).replace(/\*\*([^*]+)\*\*/g, '<mark class="hl">$1</mark>');
@@ -1160,12 +1173,12 @@
   }
 
   function insightsPlainText(pack, video) {
-    const lines = [video.title, ""];
+    const lines = [plainStoryText(video.title), ""];
     for (const sec of pack.sections || []) {
-      lines.push(sec.title);
+      lines.push(plainStoryText(sec.title));
       for (const it of sec.items || []) {
-        lines.push(`${it.e || ""} Q: ${it.q}`.trim());
-        lines.push(`A: ${String(it.a).replace(/\*\*/g, "")}`);
+        lines.push(`${it.e || ""} Q: ${plainStoryText(it.q)}`.trim());
+        lines.push(`A: ${plainStoryText(String(it.a).replace(/\*\*/g, ""))}`);
         lines.push("");
       }
     }
@@ -1200,6 +1213,7 @@
   function matchesQuery(v, q) {
     if (!q) return true;
     const hay = [v.title, v.creator, v.slug, ...(v.tags || []), ...(v.keywords || [])]
+      .map((part) => plainStoryText(part))
       .join(" ")
       .toLowerCase();
     return q.split(/\s+/).filter(Boolean).every((term) => hay.includes(term));
@@ -2143,12 +2157,147 @@
   }
 
   function storyParagraphs(text) {
+    if (window.DeliveryCues) {
+      return DeliveryCues.renderStoryHtml(text, { showCues: storyCuesVisible() });
+    }
     return String(text || "")
       .split(/\n\s*\n/)
       .map((p) => p.trim())
       .filter(Boolean)
       .map((p) => `<p>${esc(p).replace(/\n/g, "<br />")}</p>`)
       .join("");
+  }
+
+  function storyCueIds(lessons, { openOnly = false } = {}) {
+    if (!window.DeliveryCues) return [];
+    const texts = [];
+    (lessons || []).forEach((lesson) => {
+      texts.push(lesson.story || "", lesson.lesson || "");
+    });
+    if (openOnly) {
+      const openTexts = [];
+      storyLessons.forEach((entry, key) => {
+        if (storyState?.open[key]) openTexts.push(entry.lesson.story || entry.lesson.lesson || "");
+      });
+      if (openTexts.length) return DeliveryCues.collectCues(openTexts);
+    }
+    return DeliveryCues.collectCues(texts);
+  }
+
+  function storyCueBarHtml(lessons) {
+    const ids = storyCueIds(lessons);
+    if (!ids.length) return "";
+    const on = storyCuesVisible();
+    return `<div class="cue-bar" data-cue-bar>
+      <label class="cue-toggle">
+        <input type="checkbox" data-cues-toggle${on ? " checked" : ""} />
+        <span>Show cues</span>
+      </label>
+      <div class="cue-legend-slot">${on ? DeliveryCues.legendHtml(ids) : ""}</div>
+    </div>`;
+  }
+
+  function hideCueTooltip() {
+    const tip = document.getElementById("cue-tooltip");
+    if (!tip) return;
+    tip.hidden = true;
+    tip.classList.add("hidden");
+    tip.replaceChildren();
+    document.querySelectorAll(".cue-span[aria-expanded='true'], .cue-point[aria-expanded='true']").forEach((el) => {
+      el.setAttribute("aria-expanded", "false");
+      el.removeAttribute("aria-describedby");
+    });
+  }
+
+  function showCueTooltip(button) {
+    const tip = document.getElementById("cue-tooltip");
+    if (!tip || !window.DeliveryCues) return;
+    const model = DeliveryCues.tooltipModel(button.dataset.cue, button.dataset.note || "");
+    if (!model) return;
+    const already = button.getAttribute("aria-expanded") === "true";
+    hideCueTooltip();
+    if (already) return;
+    const name = document.createElement("strong");
+    name.className = "cue-tooltip-name";
+    name.textContent = `${model.symbol} ${model.name}`;
+    const meaning = document.createElement("p");
+    meaning.className = "cue-tooltip-meaning";
+    meaning.textContent = model.meaning;
+    tip.append(name, meaning);
+    if (model.splitNote && (model.action || model.reason)) {
+      if (model.action) {
+        const action = document.createElement("p");
+        action.className = "cue-tooltip-note";
+        action.textContent = `Action: ${model.action}`;
+        tip.append(action);
+      }
+      if (model.reason) {
+        const reason = document.createElement("p");
+        reason.className = "cue-tooltip-note";
+        reason.textContent = `Reason: ${model.reason}`;
+        tip.append(reason);
+      }
+    } else if (model.note) {
+      const note = document.createElement("p");
+      note.className = "cue-tooltip-note";
+      note.textContent = model.note;
+      tip.append(note);
+    }
+    tip.hidden = false;
+    tip.classList.remove("hidden");
+    button.setAttribute("aria-expanded", "true");
+    button.setAttribute("aria-describedby", "cue-tooltip");
+    const rect = button.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const left = Math.min(
+      Math.max(8, rect.left),
+      Math.max(8, window.innerWidth - tipRect.width - 8)
+    );
+    let top = rect.bottom + 8;
+    if (top + tipRect.height > window.innerHeight - 8) top = Math.max(8, rect.top - tipRect.height - 8);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function paintCueChrome() {
+    document.body.classList.toggle("cues-off", !storyCuesVisible());
+    document.querySelectorAll("[data-cue-bar]").forEach((bar) => {
+      const scope = bar.closest(".stories-page, .story-section") || document;
+      const lessons = [];
+      scope.querySelectorAll(".story-row[data-story-key]").forEach((row) => {
+        const entry = storyLessons.get(row.dataset.storyKey);
+        if (entry) lessons.push(entry.lesson);
+      });
+      const ids = storyCueIds(lessons, { openOnly: true });
+      const slot = bar.querySelector(".cue-legend-slot");
+      const toggle = bar.querySelector("[data-cues-toggle]");
+      if (toggle) toggle.checked = storyCuesVisible();
+      if (slot) slot.innerHTML = storyCuesVisible() && ids.length ? DeliveryCues.legendHtml(ids) : "";
+      bar.hidden = !ids.length && !scope.querySelector("[data-cue]");
+    });
+  }
+
+  function repaintStoryTexts() {
+    hideCueTooltip();
+    document.querySelectorAll(".story-row[data-story-key]").forEach((row) => {
+      const entry = storyLessons.get(row.dataset.storyKey);
+      const box = row.querySelector(".story-text");
+      if (!box || !entry) return;
+      box.innerHTML = storyParagraphs(entry.lesson.story) || storyParagraphs(entry.lesson.lesson);
+    });
+    paintCueChrome();
+  }
+
+  function setStoryCuesVisible(on) {
+    try {
+      localStorage.setItem(CUES_KEY, on ? "1" : "0");
+    } catch {
+      /* Storage may be unavailable. */
+    }
+    document.querySelectorAll("[data-cues-toggle]").forEach((input) => {
+      input.checked = !!on;
+    });
+    repaintStoryTexts();
   }
 
   function storyAutoplayHtml() {
@@ -2165,9 +2314,13 @@
   function storyLessonHtml(story, lesson) {
     const key = WikiStories.storyKey(story.slug, lesson.n);
     const id = `story-${story.slug.replace(/[^A-Za-z0-9_-]/g, "_")}-${lesson.n}`;
+    const title = plainStoryText(lesson.title);
+    const lessonLine = plainStoryText(lesson.lesson);
+    const takeaway = plainStoryText(lesson.takeaway);
+    const phrase = plainStoryText(lesson.phraseToSteal);
     const tags = lesson.lifeTags.length
       ? `<div class="story-tags">${lesson.lifeTags
-          .map((tag) => `<span class="story-tag">${esc(tag)}</span>`)
+          .map((tag) => `<span class="story-tag">${esc(plainStoryText(tag))}</span>`)
           .join("")}</div>`
       : "";
     return `
@@ -2176,13 +2329,13 @@
           <button type="button" class="story-toggle" aria-expanded="false" aria-controls="${id}-body">
             <span class="story-num" aria-hidden="true">${lesson.n}</span>
             <span class="story-main">
-              <span class="story-title">${esc(lesson.title)}</span>
-              ${lesson.lesson ? `<span class="story-lesson">${esc(lesson.lesson)}</span>` : ""}
+              <span class="story-title">${esc(title)}</span>
+              ${lessonLine ? `<span class="story-lesson">${esc(lessonLine)}</span>` : ""}
             </span>
             <span class="story-chevron" aria-hidden="true"></span>
           </button>
           <button type="button" class="story-play" data-story-play aria-label="Play lesson ${lesson.n}: ${esc(
-            lesson.title
+            title
           )}">${STORY_PLAY_ICON}${STORY_PAUSE_ICON}</button>
         </div>
         <div class="story-progress">
@@ -2199,12 +2352,12 @@
         <div class="story-body" id="${id}-body" inert aria-hidden="true">
           <div class="story-body-inner">
             <div class="story-body-content">
-              ${lesson.takeaway ? `<p class="story-takeaway"><strong>${esc(lesson.takeaway)}</strong></p>` : ""}
+              ${takeaway ? `<p class="story-takeaway"><strong>${esc(takeaway)}</strong></p>` : ""}
               <div class="story-text">${storyParagraphs(lesson.story) || storyParagraphs(lesson.lesson)}</div>
               ${
-                lesson.phraseToSteal
+                phrase
                   ? `<figure class="story-phrase"><figcaption class="eyebrow">Phrase to steal</figcaption><blockquote>${esc(
-                      lesson.phraseToSteal
+                      phrase
                     )}</blockquote></figure>`
                   : ""
               }
@@ -2278,7 +2431,7 @@
     const button = row.querySelector("[data-story-play]");
     if (button && entry) {
       const verb = playing || loading ? "Pause" : current ? "Resume" : "Play";
-      button.setAttribute("aria-label", `${verb} lesson ${entry.lesson.n}: ${entry.lesson.title}`);
+      button.setAttribute("aria-label", `${verb} lesson ${entry.lesson.n}: ${plainStoryText(entry.lesson.title)}`);
       button.title = missing ? "Audio isn't ready yet" : verb;
       button.setAttribute("aria-pressed", String(playing || loading));
       button.setAttribute("aria-busy", String(loading));
@@ -2289,6 +2442,7 @@
   function paintStories() {
     root.querySelectorAll(".story-row[data-story-key]").forEach(paintStoryRow);
     paintStoryMediaSession();
+    paintCueChrome();
   }
 
   function paintStoryMediaSession() {
@@ -2301,7 +2455,7 @@
       }
       if (typeof MediaMetadata === "function") {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: entry.lesson.title,
+          title: plainStoryText(entry.lesson.title),
           artist: entry.story.channel || "Wiki Stories",
           album: entry.story.videoTitle || "Wiki Stories",
         });
@@ -2458,6 +2612,12 @@
     if (!scope || scope.dataset.storyBound) return;
     scope.dataset.storyBound = "1";
     scope.addEventListener("click", (event) => {
+      const cue = event.target.closest(".cue-span, .cue-point");
+      if (cue) {
+        event.preventDefault();
+        showCueTooltip(cue);
+        return;
+      }
       const row = event.target.closest(".story-row[data-story-key]");
       if (!row) return;
       const key = row.dataset.storyKey;
@@ -2489,6 +2649,7 @@
     });
     scope.addEventListener("change", (event) => {
       if (event.target.matches("[data-story-autoplay]")) setStoryAutoplay(event.target.checked);
+      if (event.target.matches("[data-cues-toggle]")) setStoryCuesVisible(event.target.checked);
     });
   }
 
@@ -2628,6 +2789,7 @@
         </div>
         ${storyAutoplayHtml()}
       </div>
+      ${storyCueBarHtml(story.lessons)}
       ${storyListHtml(story)}`;
     section.hidden = false;
     bindStoryLists(section);
@@ -2652,7 +2814,7 @@
 
   function storyGroupHtml(entry, story) {
     const video = allVideos().find((v) => v.slug === entry.slug) || null;
-    const title = story?.videoTitle || video?.title || entry.slug;
+    const title = plainStoryText(story?.videoTitle || video?.title || entry.slug);
     const meta = [story?.channel || (video ? creatorLabel(video.creator) : ""), formatUpdated(entry.generatedAt)]
       .filter(Boolean)
       .join(" · ");
@@ -2707,6 +2869,7 @@
           <p>Tap a lesson to read its story. Press play to listen.</p>
           ${storyAutoplayHtml()}
         </section>
+        ${storyCueBarHtml(stories.flatMap((story) => story?.lessons || []))}
         ${entries.map((entry, i) => storyGroupHtml(entry, stories[i])).join("")}
         ${
           result.entries.length > entries.length
@@ -3480,12 +3643,14 @@
     if (!currentVideo) return;
     const text =
       panel === "summary"
-        ? `${currentVideo.title}\n\n${currentVideo.summary || ""}\n\n${(currentVideo.key_insights || [])
-            .map((k) => `• ${k}`)
+        ? `${plainStoryText(currentVideo.title)}\n\n${plainStoryText(currentVideo.summary || "")}\n\n${(
+            currentVideo.key_insights || []
+          )
+            .map((k) => `• ${plainStoryText(k)}`)
             .join("\n")}`
         : currentInsights
           ? insightsPlainText(currentInsights, currentVideo)
-          : currentVideo.summary || "";
+          : plainStoryText(currentVideo.summary || "");
     try {
       await navigator.clipboard.writeText(text.trim());
       toast("Copied");
@@ -3498,11 +3663,11 @@
     if (!currentVideo) return;
     const text = currentInsights
       ? insightsPlainText(currentInsights, currentVideo)
-      : currentVideo.summary || currentVideo.title;
+      : plainStoryText(currentVideo.summary || currentVideo.title);
     const pageUrl = currentVideo.url
       ? `${location.origin}${location.pathname}?url=${encodeURIComponent(currentVideo.url)}`
       : location.href;
-    const shareData = { title: currentVideo.title, text, url: pageUrl };
+    const shareData = { title: plainStoryText(currentVideo.title), text, url: pageUrl };
     try {
       if (navigator.share) await navigator.share(shareData);
       else {
@@ -3513,6 +3678,27 @@
       /* cancelled */
     }
   });
+
+  topTitle.setAttribute("role", "link");
+  topTitle.tabIndex = 0;
+  topTitle.title = "Back to apps hub";
+  function goHub() {
+    location.href = HUB_URL;
+  }
+  topTitle.addEventListener("click", goHub);
+  topTitle.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    goHub();
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".cue-span, .cue-point, #cue-tooltip")) return;
+    hideCueTooltip();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideCueTooltip();
+  });
+  window.addEventListener("scroll", hideCueTooltip, { passive: true });
 
   window.addEventListener("hashchange", (event) => {
     if (syncInfographicFromHash(event)) return;
